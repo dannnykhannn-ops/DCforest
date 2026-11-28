@@ -16,24 +16,27 @@ export const GATE_PAGE = `<!DOCTYPE html>
 *{box-sizing:border-box}
 html{height:100%}
 body{margin:0;min-height:100%;box-sizing:border-box;font-family:Figtree,system-ui,sans-serif;color:#e8f1df;background:#071a0d;display:flex;padding:76px 16px 24px;background-attachment:fixed;
-  background-image:linear-gradient(rgba(5,20,10,.82),rgba(5,20,10,.94)),url(/assets/forest-bg.webp);background-size:cover;background-position:center}
-.card{width:100%;max-width:420px;margin:auto;padding:30px 26px 26px;border-radius:22px;background:rgba(12,38,22,.82);border:1px solid rgba(252,222,132,.28);
-  box-shadow:0 24px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px);text-align:center}
+  background-image:linear-gradient(rgba(4,16,14,.28),rgba(4,16,14,.55)),url(/assets/wall-fern.webp);background-size:cover;background-position:center top}
+.card{width:100%;max-width:420px;margin:auto;padding:30px 26px 26px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 40%,rgba(6,24,18,.18));border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .logo{width:68px;height:68px;border-radius:18px;display:block;margin:0 auto 14px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 h1{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:1.6rem;color:#fcde84;line-height:1.15}
 .org{margin:6px 0 20px;color:#b9cfa9;font-size:.86rem}
 p.lead{margin:0 0 14px;font-size:.95rem;color:#d9e6cc}
 label{display:block;text-align:left;font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a9c197;margin:0 0 6px 4px}
-input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:#fff;font:700 1.25rem Figtree,system-ui,sans-serif;
+input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.22);color:#fff;font:700 1.25rem Figtree,system-ui,sans-serif;
   letter-spacing:.22em;text-align:center;text-transform:uppercase;outline:none}
 input:focus{border-color:#fcde84;box-shadow:0 0 0 3px rgba(252,222,132,.2)}
 input::placeholder{color:rgba(255,255,255,.32);letter-spacing:.06em;font-size:.9rem;text-transform:none}
 button{font:inherit;cursor:pointer}
 .go{width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;font-weight:800;font-size:1rem;color:#1c2a10;background:linear-gradient(135deg,#fcde84,#e2b64a)}
 .go:disabled{opacity:.6;cursor:default}
-.go.cr{display:block;margin:0 0 12px;text-align:center;text-decoration:none;color:#fff;background:linear-gradient(135deg,#2f8a52,#1f6b45);border:1px solid #fcde84}
-.go.cr.map{margin-bottom:22px;background:linear-gradient(135deg,#1d5a74,#173f58)}
-.theme{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(252,222,132,.35)}
+.go.cr{display:block;margin:0 0 12px;text-align:center;text-decoration:none;color:#fff;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .2s,border-color .2s}
+.go.cr:hover{background:rgba(255,255,255,.16)!important;border-color:#fcde84}
+.go.cr.tint{background:rgba(47,154,106,.28)!important;border-color:rgba(134,239,172,.45)}
+.go.cr.goldt{background:rgba(242,201,76,.18)!important;border-color:rgba(242,201,76,.7)}
+.go.cr.map{margin-bottom:22px;background:rgba(56,160,210,.22)!important;border-color:rgba(125,211,252,.45)}
+.theme{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.18)}
 .theme b{display:block;color:#fcde84}
 .theme small{display:block;color:#b9cfa9;font-size:.78rem;margin-top:2px}
 .theme .seg{display:inline-flex;border:1px solid rgba(252,222,132,.5);border-radius:10px;overflow:hidden;flex:none}
@@ -46,7 +49,7 @@ button{font:inherit;cursor:pointer}
   background:linear-gradient(145deg,#f9e08f,#c8962c);box-shadow:0 6px 18px rgba(200,150,44,.45),inset 0 1px 0 rgba(255,255,255,.6)}
 .crown svg{width:24px;height:24px;fill:#4a2e00;stroke:#4a2e00;stroke-width:1.2;stroke-linejoin:round}
 .crownv h1{background:linear-gradient(90deg,#fde68a,#f5b942,#fde68a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.inf{position:fixed;top:14px;right:14px;width:46px;height:46px;border-radius:13px;border:1px solid rgba(252,222,132,.35);background:rgba(12,38,22,.8);color:#fcde84;
+.inf{position:fixed;top:14px;right:14px;width:46px;height:46px;border-radius:13px;border:1px solid rgba(252,222,132,.35);background:rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fcde84;
   font-size:1.7rem;line-height:1;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
 .inf:hover,.inf[aria-expanded=true]{background:rgba(252,222,132,.16)}
 .small{font-size:.8rem;color:#93a888;margin:16px 0 0}
@@ -62,12 +65,12 @@ button{font:inherit;cursor:pointer}
 .mini.danger{border-color:rgba(252,165,165,.5);color:#fecaca}
 h3{margin:20px 0 8px;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:#a9c197}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(0,0,0,.22);margin-bottom:6px;font-size:.86rem}
+li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(0,0,0,.16);margin-bottom:6px;font-size:.86rem}
 li code{font:800 1rem Figtree,system-ui,sans-serif;letter-spacing:.14em;color:#fff}
 li small{display:block;color:#93a888;font-size:.74rem;margin-top:2px}
 li .acts{display:flex;gap:6px;flex-shrink:0}
 li.used code{color:#8fa583;text-decoration:line-through}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.22);font-size:.88rem}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.16);font-size:.88rem}
 .row small{display:block;color:#93a888;font-size:.76rem;margin-top:2px}
 .revf{display:flex;gap:8px;margin:6px 0 10px}.revf input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(252,222,132,.4);background:rgba(0,0,0,.25);color:#fff;font:inherit}
 .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
@@ -119,7 +122,7 @@ a.mini{text-decoration:none;display:inline-block}
   <section id="vReviewer" class="panel" hidden>
     <h2>Reviewer access</h2>
     <p class="sub">Signed in as <b id="rvName"></b>. You can see everything the owner sees and leave notes; you cannot change settings.</p>
-    <a class="go cr" href="today" style="background:linear-gradient(135deg,#1f6b45,#2f9a6a)">Open Today<small>What needs attention, who is out, search anyone</small></a>
+    <a class="go cr tint" href="today">Open Today<small>What needs attention, who is out, search anyone</small></a>
     <a class="go cr" href="./">Open the page<small>Tap Pin to leave a note on any spot</small></a>
     <a class="go cr map" href="control">Open Control Room<small>Live map, people, stops</small></a>
     <div class="theme"><div><b>My design</b><small id="rvThemeSub"></small></div>
@@ -129,10 +132,10 @@ a.mini{text-decoration:none;display:inline-block}
 
   <section id="vAdmin" class="panel" hidden>
     <h2 style="margin-bottom:10px">Developer mode</h2>
-    <a class="go cr" href="today" style="background:linear-gradient(135deg,#1f6b45,#2f9a6a)">Open Today<small>What needs you, who is out, search anyone</small></a>
-    <a class="go cr" href="./" style="background:rgba(0,0,0,.25)">Open my page<small>Your page with the owner tools: alerts, activity log, reports</small></a>
-    <a class="go cr" href="command" style="background:linear-gradient(135deg,#3a2a05,#6b4b0c);border-color:#f2c94c">Command Centre screen<small>Big-screen reveal of every nursery (add ?auto=1 for a wall screen)</small></a>
-    <a class="go cr" href="places" style="background:rgba(0,0,0,.25)">Places &amp; staff phones<small>Nurseries, who goes where, staff alert passes, rules</small></a>
+    <a class="go cr tint" href="today">Open Today<small>What needs you, who is out, search anyone</small></a>
+    <a class="go cr" href="./">Open my page<small>Your page with the owner tools: alerts, activity log, reports</small></a>
+    <a class="go cr goldt" href="command">Command Centre screen<small>Big-screen reveal of every nursery (add ?auto=1 for a wall screen)</small></a>
+    <a class="go cr" href="places">Places &amp; staff phones<small>Nurseries, who goes where, staff alert passes, rules</small></a>
     <a class="go cr map" href="control">Open Control Room<small>Live map, people, routes (owner only)</small></a>
     <div class="theme"><div><b>My design</b><small id="themeSub"></small></div>
       <div class="seg" role="group" aria-label="Site design"><button type="button" data-theme="classic">Classic</button><button type="button" data-theme="new">New</button></div></div>

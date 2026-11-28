@@ -111,6 +111,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
 .ctrl{position:fixed;z-index:600;right:1.6rem;bottom:4.1rem;display:flex;gap:.5rem}
 .ctrl a,.ctrl button{pointer-events:auto;padding:.5rem .75rem;border-radius:.6rem;border:1px solid var(--line);background:var(--glass);color:var(--muted);font:700 .8rem Figtree,sans-serif;cursor:pointer;text-decoration:none}
 .tabs{display:none}
+.lapse{left:50%;top:5.6rem;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .6s}
+.lapse.show{opacity:1}
+.lapse small{display:block;font-family:"JetBrains Mono",monospace;color:var(--cyan);letter-spacing:.25em;font-size:.8rem}
+.lapse b{display:block;font-family:"JetBrains Mono",monospace;font-size:3.6rem;line-height:1.05;color:#fff;text-shadow:0 0 24px rgba(56,225,198,.6)}
+.lapse .pb{width:18rem;max-width:70vw;height:.3rem;margin:.5rem auto 0;border-radius:.3rem;background:rgba(255,255,255,.12);overflow:hidden}
+.lapse .pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold))}
+.lapse-on .hud.left,.lapse-on .hud.nurs{opacity:.25!important;transition:opacity .6s}
+.hd{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px var(--k)}
 /* laptop: narrower panels */
 @media (max-width:1250px){ .left{width:18rem} .nurs{width:20rem} .spot{width:calc(100vw - 2rem);max-width:30rem} }
 /* phone and small tablet: map first, panels as a sheet */
@@ -138,6 +146,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
   .spot{bottom:calc(6.9rem + env(safe-area-inset-bottom));width:calc(100vw - 1.4rem);padding:.8rem 1rem}.spot h2{font-size:1.45rem}.spot p{font-size:.95rem}
   .ctrl{top:3.6rem;bottom:auto;right:.7rem;display:none}
   body.sheet .spot{opacity:0!important}
+  .lapse{top:9.6rem}.lapse b{font-size:2.4rem}
   .leaflet-control-attribution{display:none}
 }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
@@ -171,9 +180,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
 
 <div class="hud nurs" id="nurs"><h3>NURSERIES</h3></div>
 <div class="hud spot" id="spot"><div class="k" id="spotK"></div><h2 id="spotH"></h2><p id="spotP"></p></div>
+<div class="hud lapse" id="lapse"><small>DAY IN 30 SECONDS</small><b id="lapseT">--:--</b><div class="pb"><i id="lapseP"></i></div></div>
 <div class="hud ticker"><span class="lb">LIVE</span><div class="run" id="run"></div></div>
-<div class="tabs" id="tabs"><button type="button" class="on" data-t="">Map</button><button type="button" data-t="nurs">Nurseries<b id="tN">–</b></button><button type="button" data-t="now">Idle<b id="tI">–</b></button></div>
-<div class="ctrl"><button type="button" id="replay">↻ Replay intro</button><button type="button" id="fs">⛶ Full screen</button><a href="chief">Exit</a></div>
+<div class="tabs" id="tabs"><button type="button" class="on" data-t="">Map</button><button type="button" data-t="nurs">Nurseries<b id="tN">–</b></button><button type="button" data-t="now">Idle<b id="tI">–</b></button><button type="button" data-t="day">▶ Day</button></div>
+<div class="ctrl"><button type="button" id="voiceBtn" aria-pressed="true">🔊 Voice on</button><button type="button" id="dayBtn">▶ Day in 30 s</button><button type="button" id="replay">↻ Replay intro</button><button type="button" id="fs">⛶ Full screen</button><a href="chief">Exit</a></div>
 
 <div class="intro" id="intro">
   <div>
@@ -301,7 +311,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
   function closeSheet(){ $('nurs').classList.remove('open'); $('now').classList.remove('open'); document.body.classList.remove('sheet'); document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('on', !b.dataset.t); }); }
   $('nurs').addEventListener('click', function(e){ var c = e.target.closest('.nc'); if(c) focusPlace(+c.id.slice(2)); });
   $('idleList').addEventListener('click', function(e){ var c = e.target.closest('.ir'); if(c) focusBike(+c.dataset.i); });
-  $('tabs').addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; var t = b.dataset.t;
+  $('tabs').addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; var t = b.dataset.t; if(t === 'day'){ closeSheet(); dayLapse(); return; }
     var was = t && $(t).classList.contains('open'); closeSheet(); if(!t || was) return;
     $(t).classList.add('open'); document.body.classList.add('sheet'); document.querySelectorAll('#tabs button').forEach(function(x){ x.classList.toggle('on', x === b); }); });
   map.on('click', closeSheet);
@@ -335,6 +345,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
     document.querySelectorAll('.hud.left,.hud.nurs').forEach(function(e){ e.style.opacity = 0; });
     map.setView([30.4, 70.5], 5);
     await wait(500);
+    speakMorning();
     spot('INITIALISING', 'Punjab', 'Bringing the division into view');
     await fly(allBounds().getCenter(), 7.5, 3.2);
     await fitAll(2);
@@ -369,6 +380,70 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
       document.querySelectorAll('.nc').forEach(function(e){ e.classList.remove('on'); });
     }, 25000);
   }
+
+  /* voice line: "Good morning, sir. 38 staff are in the field. All nurseries are staffed." */
+  var voiceOn = true; try{ voiceOn = localStorage.getItem('cc-voice') !== 'off'; }catch(e){}
+  function setVoiceBtn(){ $('voiceBtn').textContent = voiceOn ? '🔊 Voice on' : '🔇 Voice off'; $('voiceBtn').setAttribute('aria-pressed', voiceOn); }
+  setVoiceBtn();
+  $('voiceBtn').onclick = function(){ voiceOn = !voiceOn; try{ localStorage.setItem('cc-voice', voiceOn ? 'on' : 'off'); }catch(e){} if(!voiceOn && window.speechSynthesis) speechSynthesis.cancel(); setVoiceBtn(); };
+  function say(text){
+    if(!voiceOn || !window.speechSynthesis) return;
+    try{ speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices();
+      var v = vs.filter(function(x){ return /en[-_](GB|IN|PK)/i.test(x.lang) && /male|daniel|google uk english male|ravi|arthur/i.test(x.name); })[0] || vs.filter(function(x){ return /^en[-_]GB/i.test(x.lang); })[0] || vs.filter(function(x){ return /^en/i.test(x.lang); })[0];
+      if(v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = .92; u.pitch = .9; speechSynthesis.speak(u); }catch(e){}
+  }
+  if(window.speechSynthesis) speechSynthesis.getVoices();
+  function speakMorning(){
+    var S = act && act.vehicles ? act.vehicles : {}, out = Object.keys(S).filter(function(k){ return S[k] && S[k].movingMin > 0; }).length;
+    var staffed = P.filter(function(p){ return p.present > 0; }).length;
+    var h = +new Date().toLocaleString('en-US', {hour:'numeric', hour12:false, timeZone:'Asia/Karachi'});
+    var line = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', sir. ' +
+      (out ? out + (out === 1 ? ' staff member is' : ' staff are') + ' in the field.' : 'No one has gone out yet today.') + ' ' +
+      (!P.length ? '' : staffed === P.length ? 'All nurseries are staffed.' : staffed === 0 ? 'No nursery is staffed yet.' : staffed + ' of ' + P.length + ' nurseries are staffed.');
+    say(line);
+  }
+
+  /* Day in 30 seconds: every route of the day replayed as a time-lapse */
+  var lapsing = false, lastLapse = 0;
+  async function dayLapse(){
+    if(running || lapsing) return;
+    var V = trail && trail.vehicles ? trail.vehicles : {}, regs = Object.keys(V).filter(function(r){ return V[r].length > 1; });
+    if(!regs.length){ spot('DAY IN 30 SECONDS', 'No routes yet today', 'The replay fills in as bikes move.'); setTimeout(unspot, 5000); return; }
+    lapsing = true; running = true; lastLapse = Date.now(); clearInterval(idleT); unspot(); closeSheet();
+    var t0 = Infinity, t1 = -Infinity, all = [];
+    regs.forEach(function(r){ V[r].forEach(function(p){ t0 = Math.min(t0, p[0]); t1 = Math.max(t1, p[0]); all.push([p[1], p[2]]); }); });
+    map.removeLayer(bikeLayer); map.removeLayer(linkLayer); document.body.classList.add('lapse-on');
+    await new Promise(function(r){ map.once('moveend', r); map.flyToBounds(L.latLngBounds(all).pad(.06), Object.assign({duration:2}, pad())); }); await tiles();
+    var lapse = L.layerGroup().addTo(map), cols = ['#38e1c6','#4ade80','#f2c94c','#60a5fa','#f472b6','#a78bfa','#fb923c'];
+    var tracks = regs.map(function(r, i){ var k = cols[i % cols.length];
+      return {pts:V[r], k:k, i:0, line:L.polyline([], {color:k, weight:2.4, opacity:.85}).addTo(lapse), head:null}; });
+    $('lapse').classList.add('show'); say('Here is the day in thirty seconds.');
+    var dur = reduce ? 3000 : 30000, start = performance.now();
+    await new Promise(function(done){
+      (function frame(now){
+        var k = Math.min(1, (now - start) / dur), t = t0 + (t1 - t0) * k;
+        tracks.forEach(function(tr){
+          var added = false; while(tr.i < tr.pts.length && tr.pts[tr.i][0] <= t){ tr.line.addLatLng([tr.pts[tr.i][1], tr.pts[tr.i][2]]); tr.i++; added = true; }
+          if(added){ var p = tr.pts[tr.i - 1];
+            if(!tr.head) tr.head = L.marker([p[1], p[2]], {icon:L.divIcon({className:'', iconSize:[8,8], iconAnchor:[4,4], html:'<div class="hd" style="--k:' + tr.k + '"></div>'})}).addTo(lapse);
+            else tr.head.setLatLng([p[1], p[2]]); }
+        });
+        $('lapseT').textContent = D.pkt(t); $('lapseP').style.width = (k * 100).toFixed(1) + '%';
+        if(k < 1) requestAnimationFrame(frame); else done();
+      })(start);
+    });
+    var S = act && act.vehicles ? act.vehicles : {}, km = Math.round(regs.reduce(function(a, r){ return a + (S[r] ? S[r].km : 0); }, 0));
+    spot('DAY IN 30 SECONDS', regs.length + ' routes today', '<b>' + km.toLocaleString('en-US') + ' km</b> covered · from ' + esc(D.pkt(t0)) + ' to ' + esc(D.pkt(t1)));
+    await wait(7000); unspot(); $('lapse').classList.remove('show');
+    map.removeLayer(lapse); bikeLayer.addTo(map); linkLayer.addTo(map); document.body.classList.remove('lapse-on');
+    await fitAll(2.4); lapsing = false; running = false; idle();
+  }
+  $('dayBtn').onclick = dayLapse;
+  /* on a wall screen (?auto=1), play the day's replay by itself every 20 minutes from 5 pm */
+  setInterval(function(){
+    var h = +new Date().toLocaleString('en-US', {hour:'numeric', hour12:false, timeZone:'Asia/Karachi'});
+    if(new URLSearchParams(location.search).get('auto') === '1' && h >= 17 && Date.now() - lastLapse > 20 * 60000 && !document.hidden) dayLapse();
+  }, 60000);
 
   function load(){
     var day = D.pkDay();
