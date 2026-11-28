@@ -14,10 +14,10 @@ export const GATE_PAGE = `<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{font-family:Figtree,system-ui,sans-serif;color:#e8f1df;background:#071a0d;display:flex;align-items:center;justify-content:center;padding:20px;
+html{height:100%}
+body{margin:0;min-height:100%;box-sizing:border-box;font-family:Figtree,system-ui,sans-serif;color:#e8f1df;background:#071a0d;display:flex;padding:76px 16px 24px;background-attachment:fixed;
   background-image:linear-gradient(rgba(5,20,10,.82),rgba(5,20,10,.94)),url(/assets/forest-bg.webp);background-size:cover;background-position:center}
-.card{width:100%;max-width:420px;padding:30px 26px 26px;border-radius:22px;background:rgba(12,38,22,.82);border:1px solid rgba(252,222,132,.28);
+.card{width:100%;max-width:420px;margin:auto;padding:30px 26px 26px;border-radius:22px;background:rgba(12,38,22,.82);border:1px solid rgba(252,222,132,.28);
   box-shadow:0 24px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px);text-align:center}
 .logo{width:68px;height:68px;border-radius:18px;display:block;margin:0 auto 14px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 h1{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:1.6rem;color:#fcde84;line-height:1.15}
@@ -27,7 +27,7 @@ label{display:block;text-align:left;font-size:.74rem;font-weight:700;letter-spac
 input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:#fff;font:700 1.25rem Figtree,system-ui,sans-serif;
   letter-spacing:.22em;text-align:center;text-transform:uppercase;outline:none}
 input:focus{border-color:#fcde84;box-shadow:0 0 0 3px rgba(252,222,132,.2)}
-input::placeholder{color:rgba(255,255,255,.28);letter-spacing:.22em}
+input::placeholder{color:rgba(255,255,255,.32);letter-spacing:.06em;font-size:.9rem;text-transform:none}
 button{font:inherit;cursor:pointer}
 .go{width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;font-weight:800;font-size:1rem;color:#1c2a10;background:linear-gradient(135deg,#fcde84,#e2b64a)}
 .go:disabled{opacity:.6;cursor:default}
@@ -149,7 +149,7 @@ a.mini{text-decoration:none;display:inline-block}
 
     <h2 style="margin-top:22px">&#9819; Majid Shamrez (crown)</h2>
     <p class="sub">His own entry, one level below you: the crown button opens the DCF Command Centre. He sees everything but cannot change settings. Setting a new PIN signs his old devices out.</p>
-    <form id="fCpin" class="revf" autocomplete="off"><input id="cpinNew" type="password" inputmode="numeric" maxlength="12" placeholder="New PIN for Majid (4–12 digits)"><button class="mini" type="submit">Set his PIN</button></form>
+    <form id="fCpin" class="revf" autocomplete="off"><input id="cpinNew" type="password" inputmode="numeric" maxlength="12" placeholder="New PIN (4–12 digits)"><button class="mini" type="submit">Set his PIN</button></form>
     <div class="row"><div><b id="cpinLbl"></b><small id="cpinSub"></small></div><button class="mini danger" id="bCoff" type="button">Remove his access</button></div>
 
     <h2 style="margin-top:22px">Reviewers</h2>
