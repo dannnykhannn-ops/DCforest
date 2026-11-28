@@ -131,6 +131,7 @@ a.mini{text-decoration:none;display:inline-block}
     <h2 style="margin-bottom:10px">Developer mode</h2>
     <a class="go cr" href="today" style="background:linear-gradient(135deg,#1f6b45,#2f9a6a)">Open Today<small>What needs you, who is out, search anyone</small></a>
     <a class="go cr" href="./" style="background:rgba(0,0,0,.25)">Open my page<small>Your page with the owner tools: alerts, activity log, reports</small></a>
+    <a class="go cr" href="command" style="background:linear-gradient(135deg,#3a2a05,#6b4b0c);border-color:#f2c94c">Command Centre screen<small>Big-screen reveal of every nursery (add ?auto=1 for a wall screen)</small></a>
     <a class="go cr" href="places" style="background:rgba(0,0,0,.25)">Places &amp; staff phones<small>Nurseries, who goes where, staff alert passes, rules</small></a>
     <a class="go cr map" href="control">Open Control Room<small>Live map, people, routes (owner only)</small></a>
     <div class="theme"><div><b>My design</b><small id="themeSub"></small></div>

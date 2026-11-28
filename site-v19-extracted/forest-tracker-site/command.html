@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Command Centre — DC Forest</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#020b07">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Figtree:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#020b07;--gold:#f2c94c;--cyan:#38e1c6;--green:#4ade80;--amber:#fbbf24;--red:#f87171;--ink:#eaf6ef;--muted:#8fb3a0;--glass:rgba(4,22,14,.72);--line:rgba(56,225,198,.28);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+#map{position:fixed;inset:0;background:#020b07}
+#map .leaflet-tile-pane{filter:saturate(.8) brightness(.62) contrast(1.1)}
+.leaflet-control-attribution{background:rgba(0,0,0,.4)!important;color:#6b8;font-size:10px}
+.leaflet-control-attribution a{color:#8c9}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:400;background:radial-gradient(130% 90% at 50% 50%,transparent 55%,rgba(2,11,7,.85));}
+.scan{position:fixed;inset:0;pointer-events:none;z-index:401;background:repeating-linear-gradient(0deg,rgba(56,225,198,.035) 0 1px,transparent 1px 4px);mix-blend-mode:screen}
+/* HUD */
+.hud{position:fixed;z-index:500;pointer-events:none}
+.top{top:0;left:0;right:0;display:flex;align-items:center;gap:18px;padding:18px 26px;background:linear-gradient(180deg,rgba(2,11,7,.92),transparent)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:40px;height:40px;fill:var(--gold);filter:drop-shadow(0 0 12px rgba(242,201,76,.6))}
+.brand b{display:block;font-family:Cinzel,serif;font-size:clamp(1.1rem,2vw,1.7rem);letter-spacing:.12em;color:var(--gold)}
+.brand small{display:block;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;font-size:.72rem;font-weight:700}
+.sp{flex:1}
+.status{display:flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;font-size:.9rem;color:var(--cyan)}
+.status i{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 1.6s infinite}
+.status.alert i{background:var(--red);box-shadow:0 0 14px var(--red)}
+@keyframes pulse{50%{opacity:.35}}
+.clock{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:clamp(1.2rem,2.2vw,2rem);color:#fff;letter-spacing:.06em}
+.stats{top:96px;left:26px;display:grid;gap:12px;width:min(300px,30vw)}
+.stat{padding:14px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(8px);box-shadow:0 0 30px rgba(56,225,198,.08) inset}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:clamp(1.8rem,3.4vw,3rem);line-height:1;color:#fff}
+.stat span{display:block;margin-top:4px;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.74rem}
+.stat.g b{color:var(--green);text-shadow:0 0 18px rgba(74,222,128,.45)}.stat.y b{color:var(--gold);text-shadow:0 0 18px rgba(242,201,76,.4)}
+.stat.c b{color:var(--cyan);text-shadow:0 0 18px rgba(56,225,198,.4)}.stat.r b{color:var(--red);text-shadow:0 0 18px rgba(248,113,113,.4)}
+.ring{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
+.ring svg{width:72px;height:72px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.nurs{top:96px;right:26px;width:min(380px,34vw);max-height:calc(100vh - 210px);overflow:hidden;display:grid;gap:10px;align-content:start}
+.nurs h3{margin:0 0 2px;font-family:Cinzel,serif;letter-spacing:.16em;color:var(--gold);font-size:.95rem}
+.nc{padding:12px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(8px);transition:border-color .4s,box-shadow .4s,transform .4s}
+.nc.on{border-color:var(--gold);box-shadow:0 0 24px rgba(242,201,76,.25);transform:translateX(-6px)}
+.nc .h{display:flex;align-items:center;gap:8px}
+.nc .h b{flex:1;font-weight:800;font-size:.98rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc .h span{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--k)}
+.nc .who{margin-top:4px;color:var(--muted);font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:5px;border-radius:5px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:5px;transition:width 1.2s}
+.ticker{bottom:0;left:0;right:0;height:52px;display:flex;align-items:center;background:linear-gradient(0deg,rgba(2,11,7,.95),rgba(2,11,7,.6));border-top:1px solid var(--line);overflow:hidden}
+.ticker .lb{flex:none;position:relative;z-index:2;box-shadow:8px 0 16px rgba(2,11,7,.9);height:100%;display:grid;place-items:center;padding:0 18px;background:var(--gold);color:#2a1d00;font-weight:900;letter-spacing:.12em;font-size:.8rem}
+.ticker .run{white-space:nowrap;font-family:"JetBrains Mono",monospace;font-size:1rem;color:#d7f5e8;padding-left:100%;animation:run var(--dur,60s) linear infinite}
+.ticker .run b{color:var(--gold);margin:0 6px}
+@keyframes run{to{transform:translateX(-100%)}}
+/* spotlight card */
+.spot{left:50%;bottom:76px;transform:translateX(-50%) translateY(20px);opacity:0;transition:all .7s cubic-bezier(.2,.8,.2,1);min-width:min(560px,90vw);padding:18px 22px;border-radius:18px;
+  background:rgba(4,22,14,.85);border:1px solid var(--gold);box-shadow:0 0 40px rgba(242,201,76,.25);backdrop-filter:blur(10px);text-align:center}
+.spot.show{opacity:1;transform:translateX(-50%)}
+.spot .k{font-family:"JetBrains Mono",monospace;color:var(--cyan);letter-spacing:.2em;font-size:.78rem}
+.spot h2{margin:4px 0 6px;font-family:Cinzel,serif;font-size:clamp(1.4rem,3vw,2.3rem);color:#fff}
+.spot p{margin:0;color:var(--ink);font-size:1.05rem}
+.spot p b{color:var(--green)}
+/* intro */
+.intro{position:fixed;inset:0;z-index:900;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 50% 45%,#0b2a1b,#020b07 70%);transition:opacity 1s}
+.intro.out{opacity:0;pointer-events:none}
+.intro h1{font-family:Cinzel,serif;font-size:clamp(2rem,6vw,4.4rem);margin:.2em 0;letter-spacing:.08em;background:linear-gradient(90deg,#fff6d6,#f2c94c,#fff6d6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro p{color:var(--muted);letter-spacing:.3em;text-transform:uppercase;font-weight:700;font-size:.85rem}
+.go{margin-top:28px;width:150px;height:150px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle,rgba(242,201,76,.25),rgba(242,201,76,.05));color:var(--gold);cursor:pointer;
+  font:800 1rem Figtree,sans-serif;letter-spacing:.2em;box-shadow:0 0 0 0 rgba(242,201,76,.5);animation:glow 2s infinite}
+.go svg{width:54px;height:54px;fill:var(--gold);display:block;margin:0 auto 6px}
+@keyframes glow{70%{box-shadow:0 0 0 30px rgba(242,201,76,0)}100%{box-shadow:0 0 0 0 rgba(242,201,76,0)}}
+.boot{font-family:"JetBrains Mono",monospace;color:var(--cyan);font-size:.85rem;margin-top:18px;min-height:1.4em}
+/* markers */
+.nm{position:relative;width:20px;height:20px}
+.nm .core{position:absolute;inset:4px;border-radius:50%;background:var(--k);box-shadow:0 0 14px var(--k)}
+.nm .wave{position:absolute;inset:0;border-radius:50%;border:2px solid var(--k);animation:wave 2.4s infinite}
+.nm .wave.b{animation-delay:1.2s}
+@keyframes wave{0%{transform:scale(.6);opacity:1}100%{transform:scale(3.6);opacity:0}}
+.nm .lab{position:absolute;left:22px;top:-4px;white-space:nowrap;font-weight:800;font-size:12px;color:#fff;text-shadow:0 1px 4px #000,0 0 8px #000}
+.nm .lab small{display:block;font-family:"JetBrains Mono",monospace;color:var(--k);font-size:11px}
+.bk{width:10px;height:10px;border-radius:50%;background:var(--k);box-shadow:0 0 10px var(--k);border:1.5px solid rgba(255,255,255,.8)}
+.ctrl{position:fixed;z-index:600;right:26px;bottom:66px;display:flex;gap:8px}
+.ctrl a,.ctrl button{pointer-events:auto;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--glass);color:var(--muted);font:700 .8rem Figtree,sans-serif;cursor:pointer;text-decoration:none}
+@media (max-width:900px){ .stats{width:44vw} .nurs{display:none} .stat b{font-size:1.6rem} .ctrl{bottom:62px} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+.nt-dock,.nt-panel{display:none!important}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="vignette"></div><div class="scan"></div>
+
+<div class="hud top">
+  <div class="brand"><svg viewBox="0 0 24 24"><path d="M3 18h18l-1.6-9.2-4.6 3.9L12 5.5l-2.8 7.2-4.6-3.9z"/><path d="M4 19.5h16v1.5H4z"/></svg><div><b>DCF COMMAND CENTRE</b><small>Publicity &amp; Extension Division · Lahore</small></div></div>
+  <span class="sp"></span>
+  <span class="status" id="status"><i></i><span>SYSTEMS NOMINAL</span></span>
+  <span class="clock" id="clock">--:--</span>
+</div>
+
+<div class="hud stats" id="stats">
+  <div class="stat g ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,.08)"/><circle id="ringArc" cx="40" cy="40" r="32" stroke="#4ade80" stroke-linecap="round" stroke-dasharray="0 201"/></svg><div><b id="sIn">—</b><span>in the field</span></div></div>
+  <div class="stat y"><b id="sMoved">—</b><span>moved today</span></div>
+  <div class="stat c"><b id="sKm">—</b><span>km today</span></div>
+  <div class="stat g"><b id="sNurs">—</b><span>nurseries staffed now</span></div>
+  <div class="stat r"><b id="sAttn">—</b><span>need attention</span></div>
+</div>
+
+<div class="hud nurs" id="nurs"><h3>NURSERIES</h3></div>
+<div class="hud spot" id="spot"><div class="k" id="spotK"></div><h2 id="spotH"></h2><p id="spotP"></p></div>
+<div class="hud ticker"><span class="lb">LIVE</span><div class="run" id="run"></div></div>
+<div class="ctrl"><button type="button" id="replay">↻ Replay intro</button><button type="button" id="fs">⛶ Full screen</button><a href="chief">Exit</a></div>
+
+<div class="intro" id="intro">
+  <div>
+    <p>Punjab Forest Department</p>
+    <h1 id="hi">Good morning, sir</h1>
+    <p>DCF Command Centre</p>
+    <button class="go" id="goBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 18h18l-1.6-9.2-4.6 3.9L12 5.5l-2.8 7.2-4.6-3.9z"/></svg>BEGIN</button>
+    <div class="boot" id="boot">Loading the division…</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="owner-lib.js"></script>
+<script>
+(function(){
+  'use strict';
+  var D = window.DCF, $ = function(id){ return document.getElementById(id); }, esc = D.esc;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var map = L.map('map', {zoomControl:false, attributionControl:true, zoomSnap:0.25}).setView([30.4, 70.5], 5);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, maxNativeZoom:18, attribution:'Imagery © Esri'}).addTo(map);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, maxNativeZoom:18, opacity:.7}).addTo(map);
+  var nursLayer = L.layerGroup().addTo(map), bikeLayer = L.layerGroup().addTo(map), linkLayer = L.layerGroup().addTo(map);
+
+  function tick(){ var d = new Date(); $('clock').textContent = d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit', timeZone:'Asia/Karachi'}); }
+  tick(); setInterval(tick, 1000);
+  var hr = +new Date().toLocaleString('en-US', {hour:'numeric', hour12:false, timeZone:'Asia/Karachi'});
+  $('hi').textContent = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + ', sir';
+
+  var places = [], assign = {}, fleet = null, trail = null, act = null, inc = [], P = [];
+  function count(el, to, ms){ var t0 = performance.now(); (function s(t){ var k = Math.min(1, (t - t0) / (ms || 1400)); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US'); if(k < 1) requestAnimationFrame(s); })(t0); }
+  function within(lat, lon, p){ var R = 6371000, r = Math.PI / 180, a = Math.sin((p.lat - lat) * r / 2) ** 2 + Math.cos(lat * r) * Math.cos(p.lat * r) * Math.sin((p.lon - lon) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(a)) <= (p.radius || 200); }
+
+  /* who is at each nursery now, and since when (first report inside it today) */
+  function compute(){
+    var V = {}; (fleet ? fleet.vehicles : []).forEach(function(v){ V[v.reg] = v; });
+    P = places.map(function(p){
+      var regs = Object.keys(assign).filter(function(r){ return (assign[r].places || []).indexOf(p.id) > -1; });
+      var people = regs.map(function(reg){
+        var v = V[reg], here = !!(v && v.lat != null && v.state !== 'none' && within(v.lat, v.lon, p)), since = null;
+        var pts = trail && trail.vehicles ? trail.vehicles[reg] || [] : [];
+        for(var i = 0; i < pts.length; i++){ if(within(pts[i][1], pts[i][2], p)){ since = pts[i][0]; break; } }
+        return {reg:reg, name:D.person(reg).name, here:here, since:since, visited:since != null};
+      });
+      var present = people.filter(function(x){ return x.here; }).length;
+      return Object.assign({}, p, {people:people, present:present, expected:people.length, k: present ? '#4ade80' : people.some(function(x){ return x.visited; }) ? '#fbbf24' : '#f87171'});
+    });
+  }
+  function drawNurseries(){
+    nursLayer.clearLayers();
+    P.forEach(function(p){
+      L.circle([p.lat, p.lon], {radius:p.radius || 200, color:p.k, weight:1.5, fillColor:p.k, fillOpacity:.12}).addTo(nursLayer);
+      L.marker([p.lat, p.lon], {icon:L.divIcon({className:'', iconSize:[20,20], iconAnchor:[10,10],
+        html:'<div class="nm" style="--k:'+p.k+'"><span class="wave"></span><span class="wave b"></span><span class="core"></span><span class="lab">'+esc(p.name.replace(/^Extension Nursery,?\s*/i,''))+'<small>'+p.present+' / '+p.expected+' present</small></span></div>'})}).addTo(nursLayer);
+    });
+    $('nurs').innerHTML = '<h3>NURSERIES</h3>' + P.map(function(p, i){
+      return '<div class="nc" id="nc'+i+'" style="--k:'+p.k+'"><div class="h"><b>'+esc(p.name.replace(/^Extension Nursery,?\s*/i,''))+'</b><span>'+p.present+'/'+p.expected+'</span></div>'+
+        '<div class="who">'+esc(p.people.map(function(x){ return x.name + (x.here ? ' ✓' : ''); }).join(' · ') || 'No one assigned')+'</div><div class="bar"><i style="width:'+(p.expected ? p.present / p.expected * 100 : 0)+'%"></i></div></div>'; }).join('');
+  }
+  function drawBikes(){
+    bikeLayer.clearLayers(); linkLayer.clearLayers();
+    (fleet ? fleet.vehicles : []).forEach(function(v){
+      if(v.lat == null || v.state === 'none') return;
+      var k = v.state === 'moving' ? '#4ade80' : v.state === 'idle' ? '#fbbf24' : '#38e1c6';
+      L.marker([v.lat, v.lon], {icon:L.divIcon({className:'', iconSize:[10,10], iconAnchor:[5,5], html:'<div class="bk" style="--k:'+k+'"></div>'})}).addTo(bikeLayer);
+    });
+    if(trail && trail.vehicles) Object.keys(trail.vehicles).forEach(function(reg){
+      var pts = trail.vehicles[reg]; if(pts.length < 2) return;
+      L.polyline(pts.map(function(p){ return [p[1], p[2]]; }), {color:'#38e1c6', weight:1.6, opacity:.35}).addTo(linkLayer);
+    });
+  }
+  function drawStats(){
+    var S = act && act.vehicles ? act.vehicles : {}, moved = Object.keys(S).filter(function(k){ return S[k] && S[k].movingMin > 0; });
+    var km = Math.round(moved.reduce(function(t, k){ return t + S[k].km; }, 0));
+    var total = fleet ? fleet.vehicles.length : 0, inField = fleet ? fleet.vehicles.filter(function(v){ return v.state === 'moving' || v.state === 'idle'; }).length : 0;
+    var attn = fleet ? D.alerts(fleet, act).filter(function(a){ return a.lv !== 'info'; }).length + inc.filter(function(x){ return x.status === 'open'; }).length : 0;
+    var staffed = P.filter(function(p){ return p.present > 0; }).length;
+    count($('sIn'), inField); count($('sMoved'), moved.length); count($('sKm'), km); $('sNurs').textContent = staffed + ' / ' + P.length; count($('sAttn'), attn);
+    var frac = total ? (moved.length / total) : 0; $('ringArc').setAttribute('stroke-dasharray', (frac * 201).toFixed(1) + ' 201');
+    var st = $('status'); st.classList.toggle('alert', attn > 0); st.lastChild.textContent = attn ? attn + ' ITEM' + (attn === 1 ? '' : 'S') + ' NEED ATTENTION' : 'SYSTEMS NOMINAL';
+    return {moved:moved.length, total:total, km:km, staffed:staffed, attn:attn};
+  }
+  function drawTicker(){
+    var items = [];
+    P.forEach(function(p){ p.people.forEach(function(x){ if(x.since) items.push([x.since, x.name + ' arrived at ' + p.name.replace(/^Extension Nursery,?\s*/i,'') + ' ' + D.pkt(x.since)]); }); });
+    inc.forEach(function(x){ if(x.answer) items.push([Date.parse(x.answer.at) / 1000, D.person(x.reg).name + ' reported: ' + (x.answer.reason || 'reason recorded')]); else if(x.status === 'open') items.push([x.from, D.person(x.reg).name + ' stopped outside assigned places']); });
+    if(act && act.vehicles){ var far = Object.keys(act.vehicles).filter(function(k){ return act.vehicles[k]; }).sort(function(a, b){ return act.vehicles[b].km - act.vehicles[a].km; })[0];
+      if(far) items.push([Date.now() / 1000, 'Longest distance today: ' + D.person(far).name + ' · ' + act.vehicles[far].km.toFixed(1) + ' km']); }
+    items.sort(function(a, b){ return b[0] - a[0]; });
+    var txt = items.slice(0, 14).map(function(i){ return '<b>◆</b>' + esc(i[1]); }).join('') || '<b>◆</b>All quiet across the division';
+    $('run').innerHTML = txt; $('run').style.setProperty('--dur', Math.max(30, items.length * 7) + 's');
+  }
+  function spot(k, h, p){ $('spotK').textContent = k; $('spotH').textContent = h; $('spotP').innerHTML = p; $('spot').classList.add('show'); }
+  function unspot(){ $('spot').classList.remove('show'); }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, reduce ? Math.min(ms, 300) : ms); }); }
+  function fly(ll, z, s){ return new Promise(function(r){ map.once('moveend', function(){ r(); }); if(reduce) map.setView(ll, z); else map.flyTo(ll, z, {duration:s || 2.4, easeLinearity:.15}); }); }
+  function allBounds(){ var pts = P.map(function(p){ return [p.lat, p.lon]; }); return pts.length ? L.latLngBounds(pts).pad(.25) : L.latLngBounds([[30.9, 72.5], [32.6, 74.6]]); }
+
+  /* the morning reveal */
+  var running = false, idleT = null;
+  async function reveal(){
+    if(running) return; running = true; clearInterval(idleT); unspot();
+    document.querySelectorAll('.hud.stats,.hud.nurs').forEach(function(e){ e.style.opacity = 0; });
+    map.setView([30.4, 70.5], 5);
+    await wait(500);
+    spot('INITIALISING', 'Punjab', 'Bringing the division into view');
+    await fly(allBounds().getCenter(), 7.5, 3.2);
+    var b = allBounds(); await new Promise(function(r){ map.once('moveend', r); if(reduce) map.fitBounds(b); else map.flyToBounds(b, {duration:2}); });
+    unspot(); drawNurseries(); await wait(600);
+    for(var i = 0; i < P.length; i++){
+      var p = P[i]; document.querySelectorAll('.nc').forEach(function(e){ e.classList.remove('on'); }); var c = $('nc' + i); if(c) c.classList.add('on');
+      await fly([p.lat, p.lon], 14.5, 2.2); await wait(700);
+      var here = p.people.filter(function(x){ return x.here; }), first = p.people.filter(function(x){ return x.since; }).sort(function(a, b){ return a.since - b.since; })[0];
+      spot('NURSERY ' + (i + 1) + ' OF ' + P.length, p.name.replace(/^Extension Nursery,?\s*/i,''),
+        here.length ? '<b>' + here.length + ' of ' + p.expected + ' present</b> · ' + esc(here.map(function(x){ return x.name; }).join(', ')) + (first ? ' · first arrival ' + esc(D.pkt(first.since)) : '')
+          : first ? 'Visited today from ' + esc(D.pkt(first.since)) + ' · nobody there right now' : 'No one has reached this nursery yet today');
+      await wait(3000); unspot(); await wait(300);
+    }
+    document.querySelectorAll('.nc').forEach(function(e){ e.classList.remove('on'); });
+    await new Promise(function(r){ map.once('moveend', r); if(reduce) map.fitBounds(allBounds()); else map.flyToBounds(allBounds(), {duration:2.4}); });
+    document.querySelectorAll('.hud.stats,.hud.nurs').forEach(function(e){ e.style.transition = 'opacity 1s'; e.style.opacity = 1; });
+    var s = drawStats();
+    spot('DIVISION SUMMARY', s.moved + ' of ' + s.total + ' in the field today', '<b>' + s.staffed + ' of ' + P.length + ' nurseries staffed</b> · ' + s.km.toLocaleString('en-US') + ' km covered · ' + (s.attn ? s.attn + ' need attention' : 'all in order'));
+    await wait(6000); unspot();
+    running = false; idle();
+  }
+  /* after the reveal: every 25 s, spotlight one nursery and come back */
+  function idle(){
+    var i = 0; clearInterval(idleT);
+    idleT = setInterval(async function(){
+      if(running || !P.length) return;
+      var p = P[i++ % P.length]; document.querySelectorAll('.nc').forEach(function(e, k){ e.classList.toggle('on', k === P.indexOf(p)); });
+      await fly([p.lat, p.lon], 14, 2.4);
+      spot('SPOTLIGHT', p.name.replace(/^Extension Nursery,?\s*/i,''), p.present ? '<b>' + p.present + ' of ' + p.expected + ' present</b> · ' + esc(p.people.filter(function(x){ return x.here; }).map(function(x){ return x.name; }).join(', ')) : 'Nobody on site right now');
+      await wait(6000); unspot();
+      await new Promise(function(r){ map.once('moveend', r); map.flyToBounds(allBounds(), {duration:2.4}); });
+      document.querySelectorAll('.nc').forEach(function(e){ e.classList.remove('on'); });
+    }, 25000);
+  }
+
+  function load(){
+    var day = D.pkDay();
+    return Promise.all([D.get('api/fleet.json').catch(function(){ return null; }), D.get('api/field/setup').catch(function(){ return null; }),
+      D.get('api/trail.json?date=' + day).catch(function(){ return null; }), D.get('api/activity.json?date=' + day).catch(function(){ return null; }),
+      D.get('api/field/incidents?from=' + day).catch(function(){ return null; })]).then(function(r){
+      fleet = r[0] && r[0].available ? r[0] : null; if(r[1]){ places = r[1].places; assign = r[1].assign; } trail = r[2]; act = r[3]; inc = (r[4] && r[4].incidents) || [];
+      compute(); drawBikes(); if(!running){ drawNurseries(); drawStats(); } drawTicker();
+    });
+  }
+  var steps = ['Linking to the tracking network…', 'Reading every bike…', 'Mapping the nurseries…', 'Ready.'], si = 0;
+  var bootT = setInterval(function(){ $('boot').textContent = steps[Math.min(si++, steps.length - 1)]; }, 700);
+  D.loadStaff().then(load).then(function(){ clearInterval(bootT); $('boot').textContent = 'Ready. Tap BEGIN.'; });
+  $('goBtn').onclick = function(){ $('intro').classList.add('out'); try{ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function(){}); }catch(e){} reveal(); };
+  $('replay').onclick = reveal;
+  $('fs').onclick = function(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function(){}); };
+  if(new URLSearchParams(location.search).get('auto') === '1') setTimeout(function(){ $('goBtn').click(); }, 2500);   // for a wall screen: starts by itself
+  setInterval(function(){ if(!document.hidden) load(); }, 60000);
+})();
+</script>
+</body>
+</html>
