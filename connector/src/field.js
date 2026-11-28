@@ -22,9 +22,24 @@ const KEEP_DAYS = 31, REC_DAYS = 90, MAX_BUZZ_MIN = 120, SAME_SPOT_M = 120;
 const j = (env, k) => env.LIVE.get(k, 'json');
 const put = (env, k, v) => env.LIVE.put(k, JSON.stringify(v));
 export async function loadField(env) {
-  const [places, assign, cfg] = await Promise.all([j(env, 'field:places'), j(env, 'field:assign'), j(env, 'field:cfg')]);
+  let [places, assign, cfg] = await Promise.all([j(env, 'field:places'), j(env, 'field:assign'), j(env, 'field:cfg')]);
+  if (places || assign) ({ places, assign } = await mergeSeed(env, places, assign));
   // until the owner saves their own, the starting list is used (watching is off for everyone)
   return { places: places || SEED.places || [], assign: assign || SEED.assign || {}, cfg: { ...DEFAULTS, ...(cfg || {}) } };
+}
+/** Later batches of the starting list (batch >= 2) are added once to a list the owner has already saved.
+    Each is offered only once (field:seeded), so a place or assignment the owner removes stays removed. */
+export async function mergeSeed(env, places, assign) {
+  const done = new Set((await j(env, 'field:seeded')) || []);
+  const addP = (SEED.places || []).filter((p) => p.batch >= 2 && !done.has('p:' + p.id));
+  const addA = Object.entries(SEED.assign || {}).filter(([reg, a]) => a.batch >= 2 && !done.has('a:' + reg));
+  if (!addP.length && !addA.length) return { places, assign };
+  const strip = ({ batch, ...x }) => x;
+  if (places) { const have = new Set(places.map((p) => p.id)); places = [...places, ...addP.filter((p) => !have.has(p.id)).map(strip)]; await put(env, 'field:places', places); }
+  if (assign) { assign = { ...assign }; for (const [reg, a] of addA) if (!assign[reg]) assign[reg] = strip(a); await put(env, 'field:assign', assign); }
+  addP.forEach((p) => done.add('p:' + p.id)); addA.forEach(([reg]) => done.add('a:' + reg));
+  await put(env, 'field:seeded', [...done]);
+  return { places, assign };
 }
 const hhmm = (s) => { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
 function pkClock(ms) { const d = new Date(ms + PK); return { day: d.getUTCDay(), min: d.getUTCHours() * 60 + d.getUTCMinutes() }; }

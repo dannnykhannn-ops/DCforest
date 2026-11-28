@@ -79,3 +79,18 @@ test('staff phone: pass links to one bike, sees only its alerts, answers with a 
   await call(env, '/api/gate/staff-revoke', { method: 'POST', cookie: owner, body: { id: made.staffPasses[0].id } });
   assert.equal((await call(env, '/api/me/state', { cookie: phone })).status, 403);
 });
+
+test('a later batch of starting nurseries is added once to a saved list, and a removed one stays removed', async () => {
+  const { loadField } = await import('../src/field.js');
+  const env = { LIVE: memoryKV() };
+  await env.LIVE.put('field:places', JSON.stringify([{ id: 'mine', name: 'My own', lat: 31, lon: 74, radius: 100 }]));
+  await env.LIVE.put('field:assign', JSON.stringify({ 'GAA-0001': { places: ['mine'] } }));
+  let f = await loadField(env);
+  assert.ok(f.places.some((p) => p.id === 'mine') && f.places.some((p) => p.id === 'gojra'));
+  assert.ok(!f.places.some((p) => p.id === 'kasur'), 'first-batch places are not re-added to a saved list');
+  assert.deepEqual(f.assign['GAA-5531'].places, ['gojra']); assert.equal(f.assign['GAA-5531'].batch, undefined);
+  // the owner deletes Gojra: it must not come back
+  await env.LIVE.put('field:places', JSON.stringify(f.places.filter((p) => p.id !== 'gojra')));
+  f = await loadField(env);
+  assert.ok(!f.places.some((p) => p.id === 'gojra'));
+});

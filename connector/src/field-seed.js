@@ -1,4 +1,4 @@
-/* Starting places and assignments, read from the rangers' GPS-stamped photos (27-28 Nov 2026).
+/* Starting places and assignments, read from the rangers' GPS-stamped photos (27-29 Nov 2026; batch 2 = second set of photos, added to an already-saved list once).
    Watching is off for everyone until the owner turns it on in Places & schedules. */
 export default {
  "places": [
@@ -65,6 +65,30 @@ export default {
    "lon": 74.413199,
    "radius": 200,
    "kind": "nursery"
+  },
+  {
+   "id": "gojra",
+   "name": "Extension Nursery Gojra, Toba Tek Singh",
+   "lat": 31.173874,
+   "lon": 72.667221,
+   "radius": 200,
+   "batch": 2
+  },
+  {
+   "id": "daoke-muridke",
+   "name": "Government Nursery Daoke, Muridke",
+   "lat": 31.8141071,
+   "lon": 74.2529138,
+   "radius": 200,
+   "batch": 2
+  },
+  {
+   "id": "sheikhupura",
+   "name": "Extension Nursery, Sheikhupura",
+   "lat": 31.614351,
+   "lon": 74.257355,
+   "radius": 200,
+   "batch": 2
   }
  ],
  "assign": {
@@ -130,6 +154,38 @@ export default {
     "motra-pull-daska"
    ],
    "off": true
+  },
+  "GAA-5531": {
+   "name": "Ausaf ur Rehman",
+   "places": [
+    "gojra"
+   ],
+   "off": true,
+   "batch": 2
+  },
+  "GAA-5517": {
+   "name": "Muhammad Akram",
+   "places": [
+    "daoke-muridke"
+   ],
+   "off": true,
+   "batch": 2
+  },
+  "GAA-4494": {
+   "name": "Irfan Ali",
+   "places": [
+    "sheikhupura"
+   ],
+   "off": true,
+   "batch": 2
+  },
+  "GAA-5542": {
+   "name": "Riaz Ahmad",
+   "places": [
+    "jamia-abad"
+   ],
+   "off": true,
+   "batch": 2
   }
  }
 };

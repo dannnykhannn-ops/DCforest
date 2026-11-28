@@ -31,7 +31,7 @@
     return Promise.all([get('api/staff.json'), get('staff/photos.json').catch(function(){ return {}; })]).then(function(r){
       var d = r[0] || {sections:[]}, photos = r[1] || {}, rows = [], byReg = {};
       d.sections.forEach(function(s){ s.rows.forEach(function(row){
-        var x = Object.assign({}, row, {sec:s, short:short(row.name), photo: row.name && photos[short(row.name)] ? 'staff/' + photos[short(row.name)] : null});
+        var x = Object.assign({}, row, {sec:s, short:short(row.name), photo: photos[row.vehicle] ? 'staff/' + photos[row.vehicle] : row.name && photos[short(row.name)] ? 'staff/' + photos[short(row.name)] : null});
         rows.push(x); if(row.vehicle && !byReg[row.vehicle]) byReg[row.vehicle] = x; }); });
       return (staff = {data:d, rows:rows, byReg:byReg});
     });

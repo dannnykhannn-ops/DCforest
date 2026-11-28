@@ -337,7 +337,7 @@ html[data-control-theme="aurora"] .leaflet-tile-pane{filter:sepia(.18) hue-rotat
   /* ---------- roster (from the daily data block in the main page) ---------- */
   var roster = {}, PHOTOS = {};
   fetch('staff/photos.json', {cache:'no-store', credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : {}; }).then(function(j){ PHOTOS = j || {}; if(vehicles.length){ drawList(); if(selected){ var v = vehicles.find(function(x){ return x.reg === selected; }); if(v) drawCard(v); } } }).catch(function(){});
-  function face(reg, cls){ var r = roster[reg], n = r && r.name ? short(r.name) : null, f = n && PHOTOS[n];
+  function face(reg, cls){ var r = roster[reg], n = r && r.name ? short(r.name) : null, f = PHOTOS[reg] || (n && PHOTOS[n]);
     return f ? '<img class="'+(cls||'')+'" src="staff/'+esc(f)+'" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 15%">' : esc(initials(who(reg))); }                       // reg -> {name, designation, section, status, contact, area, unit, vehicleType, model}
   function loadRoster(){
     return fetch('classic', {cache:'no-store', credentials:'same-origin'}).then(function(r){ return r.text(); }).then(function(html){
@@ -474,7 +474,7 @@ html[data-control-theme="aurora"] .leaflet-tile-pane{filter:sepia(.18) hue-rotat
       .then(function(j){ actData = j; }).catch(function(){});
   }
 
-  function photoOf(reg){ var r = roster[reg], n = r && r.name ? short(r.name) : null; return n && PHOTOS[n] ? 'staff/' + PHOTOS[n] : null; }
+  function photoOf(reg){ var r = roster[reg], n = r && r.name ? short(r.name) : null, f = PHOTOS[reg] || (n && PHOTOS[n]); return f ? 'staff/' + f : null; }
   function iconFor(v){
     var st = STATES[v.state] || STATES.none, r = roster[v.reg];
     var sub = v.state === 'moving' && v.speed !== null ? Math.round(v.speed) + ' km/h' : st.lb + (v.state === 'none' && v.reportedAt ? ' · ' + ago(v.reportedAt) : '');

@@ -888,7 +888,7 @@ html[data-skin="new"] #staff .sc-veh,html[data-skin="new"] #staff .sc-status{tex
     var v = r.vehicle && live[r.vehicle], ev = /ev/i.test(r.vehicleType || '');
     var name = r.name ? r.name : r.status === 'vacant' ? 'Vacant post' : r.status === 'parked' ? 'Pool bike' : 'Unassigned';
     var post = r.designation ? r.designation.split(',')[0] : (r.sec.notPosts ? 'Pool vehicle' : r.sec.label);
-    var photo = r.name && PHOTOS[short(r.name)] ? 'staff/' + PHOTOS[short(r.name)] : null;
+    var photo = PHOTOS[r.vehicle] ? 'staff/' + PHOTOS[r.vehicle] : r.name && PHOTOS[short(r.name)] ? 'staff/' + PHOTOS[short(r.name)] : null;
     var status = '';
     if(v){
       var st = STATES[v.state] || STATES.none;
