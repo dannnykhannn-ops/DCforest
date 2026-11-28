@@ -30,7 +30,7 @@ a{color:inherit}
 .id .post{opacity:.92;font-weight:600;margin-top:3px}
 .id .now{display:inline-flex;align-items:center;gap:7px;margin-top:9px;padding:6px 12px;border-radius:99px;background:#fff;color:var(--ink);font-weight:800;font-size:.86rem}
 .id .now i{width:9px;height:9px;border-radius:50%;background:var(--k)}
-.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:-14px;position:relative}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:-14px;position:relative}
 .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:.84rem;text-decoration:none;box-shadow:0 6px 16px rgba(20,32,26,.08)}
 .act svg{width:22px;height:22px;color:var(--brand)}
 .act.pri{background:var(--brand);color:#fff;border-color:var(--brand)}.act.pri svg{color:#fff}
@@ -112,8 +112,10 @@ h2{margin:0 0 12px;font-size:1.02rem;font-weight:800;display:flex;align-items:ce
     var t = D.tel(p.contact), w = D.wa(p.contact);
     $('acts').innerHTML = (t ? '<a class="act pri" href="tel:'+esc(t)+'">'+ICON.call+'Call</a>' : '<span class="act" style="opacity:.5">'+ICON.call+'No phone</span>')+
       (w ? '<a class="act" href="https://wa.me/'+w+'" target="_blank" rel="noopener">'+ICON.wa+'WhatsApp</a>' : '<span class="act" style="opacity:.5">'+ICON.wa+'WhatsApp</span>')+
-      '<a class="act" href="control?reg='+encodeURIComponent(reg)+(day !== today ? '&date='+day : '')+'">'+ICON.map+'On the map</a>'+
-      (v && v.lat != null ? '<a class="act" href="https://www.google.com/maps/dir/?api=1&destination='+v.lat+','+v.lon+'" target="_blank" rel="noopener">'+ICON.dir+'Directions</a>' : '<span class="act" style="opacity:.5">'+ICON.dir+'No location</span>');
+      '<a class="act pic" style="--pic:url(assets/btn/canoe.webp)" href="control?reg='+encodeURIComponent(reg)+(day !== today ? '&date='+day : '')+'">'+ICON.map+'On the map</a>'+
+      (v && v.lat != null ? '<a class="act pic" style="--pic:url(assets/btn/mountain-road.webp)" href="https://www.google.com/maps/dir/?api=1&destination='+v.lat+','+v.lon+'" target="_blank" rel="noopener">'+ICON.dir+'Directions</a>' : '<span class="act" style="opacity:.5">'+ICON.dir+'No location</span>')+
+      '<a class="act pic" style="--pic:url(assets/btn/lake-cabin.webp)" href="places#sched='+encodeURIComponent(reg)+'">'+ICON.map+'Duty hours &amp; nursery</a>'+
+      '<a class="act pic" style="--pic:url(assets/btn/jungle-desk.webp)" href="ask?q='+encodeURIComponent(p.name + ' this week')+'">'+ICON.dir+'Their week</a>';
     $('mapLink').href = 'control?reg=' + encodeURIComponent(reg);
     var r = p.r || {};
     $('kv').innerHTML = '<dt>Bike</dt><dd>'+esc(reg)+(r.vehicleType ? ' · '+esc(r.vehicleType)+(r.model ? ' '+esc(r.model) : '') : '')+'</dd>'+

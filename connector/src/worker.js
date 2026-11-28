@@ -234,8 +234,8 @@ async function serveStaff(env, url) {
   return new Response(JSON.stringify({ org: d.org, date: d.date, sections: d.sections, fleet: d.fleet || [] }), { headers: noStore });
 }
 
-const OWNER_PAGES = /^\/(control|dashboard|today|person|places|stops|chief|command)(\.html)?\/?$/;
-const OWNER_APIS = /^\/api\/field\/|^\/api\/(fleet|trail|activity|report|place|notes|staff)\.json$|^\/(owner-tools|notes|owner-lib)\.js$|^\/staff\//;   // staff/: staff photos, shown only on owner pages
+const OWNER_PAGES = /^\/(control|dashboard|today|person|places|stops|chief|command|summary|ask)(\.html)?\/?$/;
+const OWNER_APIS = /^\/api\/field\/|^\/api\/(fleet|trail|activity|report|place|notes|staff)\.json$|^\/(owner-tools|notes|owner-lib|reports-lib)\.js$|^\/staff\//;   // staff/: staff photos, shown only on owner pages
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const bad = (msg) => new Response(JSON.stringify({ error: msg }), { status: 400, headers: noStore });
 
@@ -312,7 +312,7 @@ export default {
         return new Response(f.body, { status: f.status, headers: h });
       }
       if (url.pathname === '/api/staff.json') return serveStaff(env, url);
-      if (url.pathname === '/owner-tools.js' || url.pathname === '/notes.js' || url.pathname === '/owner-lib.js') {
+      if (/^\/(owner-tools|notes|owner-lib|reports-lib)\.js$/.test(url.pathname)) {
         const js = await env.ASSETS.fetch(new Request(url, { method: 'GET' }));
         return new Response(js.body, { status: js.status, headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } });
       }

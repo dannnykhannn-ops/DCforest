@@ -51,7 +51,10 @@ section{min-width:0}
 .al .go{display:flex;gap:6px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:.86rem;text-decoration:none;cursor:pointer}
 .btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
-.clear{padding:16px;border-radius:16px;background:var(--soft);color:var(--brand);font-weight:800}
+.clear{position:relative;overflow:hidden;min-height:150px;display:flex;align-items:flex-end;padding:16px;border-radius:16px;color:#fff;font-weight:800;font-size:1.05rem;text-shadow:0 1px 6px rgba(0,0,0,.8);
+  background:linear-gradient(180deg,rgba(3,12,8,0) 30%,rgba(3,12,8,.75)),url(assets/btn/mist-peak.webp) center 35%/cover;border:1px solid rgba(255,255,255,.2)}
+section[aria-label="Needs attention"] > h2{padding:14px 14px 12px;border-radius:14px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85);
+  background:linear-gradient(90deg,rgba(3,12,8,.75),rgba(3,12,8,.2)),url(assets/btn/cliff-falls.webp) center 40%/cover;border:1px solid rgba(255,255,255,.18)}
 .more{margin-top:8px}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none;display:block}
@@ -74,7 +77,8 @@ section{min-width:0}
 .tabs a.on{color:var(--brand);background:var(--soft)}
 [data-view="people"] .today-only{display:none}
 [data-view="today"] .people-only{display:none}
-@media (max-width:860px){ .grid{grid-template-columns:1fr} .hlinks{display:none} }
+.qlinks{display:none}
+@media (max-width:860px){ .grid{grid-template-columns:1fr} .hlinks{display:none} .qlinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px} .qlinks a{min-height:58px;display:flex;align-items:flex-end;padding:10px 12px;border-radius:14px;font-weight:900;text-decoration:none;border:1px solid var(--line)} }
 @media (max-width:520px){ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))} h1{font-size:1.3rem} .live span.long{display:none} }
 @media (min-width:861px){ .tabs{left:50%;right:auto;transform:translateX(-50%);bottom:14px;width:460px;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 30px rgba(20,32,26,.14)} body{padding-bottom:100px} }
 </style>
@@ -87,12 +91,13 @@ section{min-width:0}
     <div><h1 id="title">Today</h1><div class="sub" id="date"></div></div>
     <span class="spacer"></span>
     <span class="live" id="live"><i></i><span>Loading</span></span>
-    <span id="nt-slot"></span><span class="hlinks"><a class="hl" href="stops">Stops &amp; reasons</a><a class="hl" href="places">Places</a><a class="hl" href="classic">Main page</a><a class="hl" href="gate" title="Owner panel">&infin;</a></span>
+    <span id="nt-slot"></span><span class="hlinks"><a class="hl pic" style="--pic:url(assets/btn/wheat.webp)" href="summary">Daily summary</a><a class="hl pic" style="--pic:url(assets/btn/jungle-desk.webp)" href="ask">Ask</a><a class="hl pic" style="--pic:url(assets/btn/banana-gorge.webp)" href="stops">Stops &amp; reasons</a><a class="hl pic" style="--pic:url(assets/btn/autumn-aerial.webp)" href="places">Places</a><a class="hl pic" style="--pic:url(assets/btn/arch.webp)" href="classic">Main page</a><a class="hl" href="gate" title="Owner panel">&infin;</a></span>
   </div>
 </div></header>
 
 <main class="wrap">
-  <div class="search">
+  <nav class="qlinks" aria-label="Reports"><a class="pic" style="--pic:url(assets/btn/wheat.webp)" href="summary">Daily summary</a><a class="pic" style="--pic:url(assets/btn/jungle-desk.webp)" href="ask">Ask a question</a></nav>
+      <div class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search name, bike, phone, post, nursery…" autocomplete="off" aria-label="Search staff">
     <div class="results" id="res" hidden></div>
@@ -159,7 +164,7 @@ section{min-width:0}
     $('alerts').innerHTML = (list.length ? list.map(function(a){ var k = D.ALERT[a.lv];
       return '<div class="al" style="--k:'+k.c+'"><div><span class="lv">'+k.lb+'</span><b>'+esc(a.t)+'</b><small>'+esc(a.d)+'</small></div><span class="go">'+
         (a.reg ? '<a class="btn" href="person?reg='+encodeURIComponent(a.reg)+'">Open</a>' : /reason/.test(a.t) ? '<a class="btn" href="stops">Listen</a>' : '')+(a.tel ? '<a class="btn pri" href="tel:'+esc(a.tel)+'">Call</a>' : '')+'</span></div>'; }).join('')
-      : '<div class="clear">All clear. Nothing needs you right now.</div>')+
+      : '<div class="clear">All quiet. Nothing needs you right now.</div>')+
       (A.length > list.length ? '<button class="btn more" type="button" id="alMore">Show all '+A.length+'</button>' : (showAll && A.length > 4 ? '<button class="btn more" type="button" id="alMore">Show fewer</button>' : ''));
     var mb = $('alMore'); if(mb) mb.onclick = function(){ $('alerts').setAttribute('data-all', showAll ? '0' : '1'); draw(); };
 

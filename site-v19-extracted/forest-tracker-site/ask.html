@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ask — DC Forest</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#06140d">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--card:rgba(7,22,15,.8);--ink:#eef6f0;--muted:#b3c7ba;--line:rgba(255,255,255,.14);--gold:#f2c94c;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#05110b;color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;padding-bottom:40px}
+.bgimg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bgimg::before{content:"";position:absolute;inset:-4%;background:url(assets/btn/golden-tree.webp) center 35%/cover;animation:drift 40s ease-in-out infinite alternate}
+.bgimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,12,8,.25),rgba(3,12,8,.7) 40%,rgba(3,12,8,.92))}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.08) translate(-1%,-1.5%)}}
+.wrap{max-width:860px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 0}
+.top{display:flex;align-items:center;gap:10px}
+.back{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:900}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;text-decoration:none}
+h1{margin:30px 0 4px;font-family:Cinzel,serif;font-size:clamp(1.8rem,5vw,2.8rem);text-shadow:0 3px 14px rgba(0,0,0,.6)}
+.sub{color:var(--muted);margin:0 0 18px}
+form{display:flex;gap:8px}
+form input{flex:1;min-width:0;min-height:54px;padding:0 18px;border-radius:16px;border:1px solid rgba(242,201,76,.5);background:rgba(0,0,0,.45);color:var(--ink);font:600 1.05rem Figtree,sans-serif}
+form input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,201,76,.2)}
+form button{min-height:54px;padding:0 20px;border-radius:16px;border:0;background:linear-gradient(135deg,#fcde84,#e2b64a);color:#1c2a10;font:900 1rem Figtree,sans-serif;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.chips button{padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:700 .85rem Figtree,sans-serif;cursor:pointer}
+.chips button:hover{border-color:var(--gold)}
+.ans{margin-top:18px;display:grid;gap:14px}
+.a{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.a .q{color:var(--muted);font-size:.85rem;font-weight:700}
+.a h2{margin:4px 0 10px;font-size:1.2rem}
+.a ul{margin:0;padding:0;list-style:none}
+.a li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.a li:first-child{border-top:0}
+.a li span{color:var(--muted);text-align:right}
+.a li a{color:inherit;font-weight:700}
+.a .more{margin-top:10px;font-size:.88rem}
+.a .more a{color:var(--gold);font-weight:800}
+.hint{color:var(--muted);font-size:.85rem}
+</style>
+<script src="owner-lib.js"></script>
+<script src="reports-lib.js"></script>
+</head>
+<body>
+<div class="bgimg" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="top"><a class="back" href="javascript:history.length>1?history.back():location.href='today'" aria-label="Back">‹</a><span class="sp"></span><span id="nt-slot" style="display:flex"></span><a class="btn" href="summary">Daily summary</a></div>
+  <h1>Ask</h1>
+  <p class="sub">Ask in plain words about people, nurseries, arrivals, distance and stops. Answers come straight from the tracking data.</p>
+  <form id="f"><input id="q" autocomplete="off" placeholder="e.g. Who was late this week?" aria-label="Your question"><button type="submit">Ask</button></form>
+  <div class="chips" id="chips"></div>
+  <div class="ans" id="ans"></div>
+  <p class="hint">Understands: today, yesterday, this week, last 7 days, this month · late, on time, didn't arrive, didn't move, most km, started first, top speed, stops and reasons, offline, who is at a nursery, where is a person, a person's name.</p>
+</div>
+<script>
+(function(){
+  'use strict';
+  var D = window.DCF, R = window.DCFR, $ = function(id){ return document.getElementById(id); }, esc = D.esc;
+  var EX = ['Who was late this week?', 'Who did not arrive today?', 'Who covered the most km this week?', 'Who is at Kasur right now?', 'Where is Rizwan Ullah?',
+    'Who did not move today?', 'Stops and reasons yesterday', 'Which trackers are offline?', 'Who started first today?', 'How many are out right now?'];
+  $('chips').innerHTML = EX.map(function(x){ return '<button type="button">' + esc(x) + '</button>'; }).join('');
+  $('chips').onclick = function(e){ var b = e.target.closest('button'); if(b){ $('q').value = b.textContent; ask(b.textContent); } };
+  $('f').onsubmit = function(e){ e.preventDefault(); var v = $('q').value.trim(); if(v) ask(v); };
+
+  var today = D.pkDay();
+  function period(q){
+    if(/yesterday/.test(q)) return {from:D.addDays(today, -1), to:D.addDays(today, -1), lb:'yesterday'};
+    if(/month|30 days/.test(q)) return {from:D.addDays(today, -29), to:today, lb:'in the last 30 days'};
+    if(/week|7 days|seven days/.test(q)) return {from:D.addDays(today, -6), to:today, lb:'in the last 7 days'};
+    return {from:today, to:today, lb:'today'};
+  }
+  function findPerson(q, st){
+    var best = null, bl = 0;
+    st.rows.forEach(function(r){ if(!r.vehicle || !r.name) return; var n = r.short.toLowerCase();
+      if(q.indexOf(n) > -1 && n.length > bl){ best = r; bl = n.length; return; }
+      var parts = n.split(/\s+/).filter(function(w){ return w.length > 3 && !/^(muhammad|mohammad|syed|malik|rana|chaudhry)$/.test(w); });
+      parts.forEach(function(w){ if(new RegExp('\\b' + w + '\\b').test(q) && w.length > bl){ best = r; bl = w.length; } }); });
+    return best;
+  }
+  function findPlace(q, places){
+    var hit = null; places.forEach(function(p){ var words = R.nice(p.name).toLowerCase().replace(/[(),.-]/g, ' ').split(/\s+/).filter(function(w){ return w.length > 3 && !/^(road|nursery|extension|lahore|punjab)$/.test(w); });
+      if(words.some(function(w){ return q.indexOf(w) > -1; })) hit = hit || p; }); return hit;
+  }
+  function list(items){ return items.length ? '<ul>' + items.map(function(i){ return '<li><a href="' + (i.href || '#') + '">' + esc(i.a) + '</a><span>' + esc(i.b) + '</span></li>'; }).join('') + '</ul>' : '<p class="hint">Nobody.</p>'; }
+  function card(q, title, body, more){ var el = document.createElement('div'); el.className = 'a'; el.innerHTML = '<div class="q">' + esc(q) + '</div><h2>' + esc(title) + '</h2>' + body + (more ? '<div class="more">' + more + '</div>' : ''); $('ans').prepend(el); }
+  function pl(reg){ return 'person?reg=' + encodeURIComponent(reg); }
+
+  function ask(raw){
+    var q = raw.toLowerCase(), P = period(q);
+    var wait = document.createElement('div'); wait.className = 'a'; wait.innerHTML = '<div class="q">' + esc(raw) + '</div><h2>Looking…</h2>'; $('ans').prepend(wait);
+    Promise.all([D.loadStaff(), R.days(P.from, P.to), D.get('api/fleet.json').catch(function(){ return null; })]).then(function(r){
+      wait.remove(); var st = r[0], days = r[1], fleet = r[2] && r[2].available ? r[2] : null, last = days[days.length - 1];
+      var person = findPerson(q, st), place = findPlace(q, last.places), multi = days.length > 1;
+      var tally = function(pick){ var m = {}; days.forEach(function(d){ pick(d).forEach(function(x){ var k = x.reg; (m[k] = m[k] || {reg:k, name:x.name, n:0, sum:0, items:[]}).n++; m[k].items.push(x); m[k].sum += x._v || 0; }); }); return Object.values(m); };
+
+      if(/where('?s| is)\b/.test(q) && person){
+        var v = fleet && fleet.vehicles.find(function(x){ return x.reg === person.vehicle; });
+        if(!v || v.lat == null){ card(raw, person.short + ': no position', '<p class="hint">The tracker has not reported a position.</p>', '<a href="' + pl(person.vehicle) + '">Open their page</a>'); return; }
+        var at = last.places.find(function(p){ var R6 = 6371000, rr = Math.PI / 180, x = Math.sin((p.lat - v.lat) * rr / 2) ** 2 + Math.cos(v.lat * rr) * Math.cos(p.lat * rr) * Math.sin((p.lon - v.lon) * rr / 2) ** 2; return 2 * R6 * Math.asin(Math.sqrt(x)) <= (p.radius || 200); });
+        var lb = D.STATES[v.state] ? D.STATES[v.state].lb : 'Unknown';
+        card(raw, person.short + ' is ' + lb.toLowerCase() + (at ? ' at ' + R.nice(at.name) : ''), '<p><span id="wh">' + (at ? esc(R.nice(at.name)) : 'Finding the address…') + '</span> · last report ' + esc(D.ago(v.reportedAt) || '—') + '</p>', '<a href="' + pl(person.vehicle) + '">Open their page</a> · <a href="control">Live map</a>');
+        if(!at) D.placeOf(v.lat, v.lon).then(function(a){ var e = document.getElementById('wh'); if(e){ e.id = ''; e.textContent = a; } });
+        return;
+      }
+      if(/who('?s| is)? (at|in)\b|present at|at the nursery/.test(q) && place){
+        var here = last.arrivals.filter(function(a){ return a.place === R.nice(place.name); });
+        card(raw, R.nice(place.name) + ': ' + here.filter(function(a){ return a.arrived; }).length + ' of ' + here.length + ' reached today', list(here.map(function(a){ return {a:a.name, b: a.arrived ? 'arrived ' + a.arrivedTxt + ', last seen ' + a.leftTxt : 'not arrived', href:pl(a.reg)}; })), '<a href="places">Places</a>');
+        return;
+      }
+      if(/late/.test(q)){
+        var L = tally(function(d){ return d.arrivals.filter(function(a){ return a.status === 'late'; }).map(function(a){ return Object.assign({_v:a.lateMin}, a); }); }).sort(function(a, b){ return b.n - a.n || b.sum - a.sum; });
+        card(raw, L.length + (L.length === 1 ? ' person was' : ' people were') + ' late ' + P.lb, list(L.map(function(x){ return {a:x.name, b: multi ? x.n + ' day' + (x.n > 1 ? 's' : '') + ', ' + D.hm(Math.round(x.sum / x.n)) + ' late on average' : D.hm(x.items[0].lateMin) + ' late · ' + x.items[0].place, href:pl(x.reg)}; })), '<a href="summary' + (P.to !== today ? '?date=' + P.to : '') + '#arrivals">Arrivals report</a>');
+        return;
+      }
+      if(/on time|punctual/.test(q)){
+        var O = tally(function(d){ return d.arrivals.filter(function(a){ return a.status === 'ontime'; }); }).sort(function(a, b){ return b.n - a.n; });
+        card(raw, O.length + ' arrived on time ' + P.lb, list(O.map(function(x){ return {a:x.name, b: multi ? x.n + ' day' + (x.n > 1 ? 's' : '') : 'arrived ' + x.items[0].arrivedTxt, href:pl(x.reg)}; })));
+        return;
+      }
+      if(/(not|n't|never) (arrive|reach|come|show)|absent|missed|did not go/.test(q)){
+        var A = tally(function(d){ return d.arrivals.filter(function(a){ return a.status === 'absent'; }); }).sort(function(a, b){ return b.n - a.n; });
+        card(raw, A.length + (A.length === 1 ? ' person' : ' people') + ' did not reach their nursery ' + P.lb, list(A.map(function(x){ return {a:x.name, b: multi ? x.n + ' day' + (x.n > 1 ? 's' : '') : x.items[0].place, href:pl(x.reg)}; })));
+        return;
+      }
+      if(/(not|n't|never) (move|go out|leave)|no movement|stayed|idle all/.test(q)){
+        var S = tally(function(d){ return d.still; }).sort(function(a, b){ return b.n - a.n; });
+        card(raw, S.length + ' active staff did not move ' + P.lb, list(S.map(function(x){ return {a:x.name, b: multi ? x.n + ' of ' + days.length + ' days' : x.items[0].post || x.reg, href:pl(x.reg)}; })));
+        return;
+      }
+      if(/speed|fast/.test(q)){
+        var F = tally(function(d){ return d.move.filter(function(m){ return m.maxSpeed != null; }).map(function(m){ return Object.assign({_v:0}, m); }); }).map(function(x){ x.top = Math.max.apply(null, x.items.map(function(i){ return i.maxSpeed; })); return x; }).sort(function(a, b){ return b.top - a.top; }).slice(0, 10);
+        card(raw, 'Top speeds ' + P.lb, list(F.map(function(x){ return {a:x.name, b:Math.round(x.top) + ' km/h' + (x.top >= 80 ? ' ⚠' : ''), href:pl(x.reg)}; })));
+        return;
+      }
+      if(/start|earl|first/.test(q)){
+        var E = last.move.filter(function(m){ return m.first; }).sort(function(a, b){ return a.first - b.first; });
+        if(/late|last/.test(q)) E.reverse();
+        card(raw, 'Start times ' + (multi ? 'today' : P.lb), list(E.slice(0, 12).map(function(m){ return {a:m.name, b:'started ' + D.pkt(m.first), href:pl(m.reg)}; })));
+        return;
+      }
+      if(/stop|reason|excuse/.test(q)){
+        var all = []; days.forEach(function(d){ d.stops.forEach(function(s){ all.push(s); }); });
+        card(raw, all.length + ' unscheduled stop' + (all.length === 1 ? '' : 's') + ' ' + P.lb, list(all.slice(0, 30).map(function(s){ return {a:s.name, b:D.pkt(s.from) + ' · ' + (s.reason || 'no reason given'), href:pl(s.reg)}; })), '<a href="stops">Stops &amp; reasons</a>');
+        return;
+      }
+      if(/offline|tracker|signal/.test(q)){
+        var off = fleet ? fleet.vehicles.filter(function(v){ return v.state === 'none'; }) : [];
+        card(raw, off.length + ' tracker' + (off.length === 1 ? ' is' : 's are') + ' offline now', list(off.map(function(v){ return {a:D.person(v.reg).name, b:v.reg + ' · ' + (v.reportedAt ? 'last ' + D.ago(v.reportedAt) : 'never reported'), href:pl(v.reg)}; })));
+        return;
+      }
+      if(/how many|out (right )?now|in the field|moving now|count/.test(q)){
+        var c = {moving:0, idle:0, stop:0, none:0}; (fleet ? fleet.vehicles : []).forEach(function(v){ c[v.state in c ? v.state : 'none']++; });
+        card(raw, (c.moving + c.idle) + ' out right now', list([{a:'Moving', b:c.moving}, {a:'Idle (engine on)', b:c.idle}, {a:'Stopped', b:c.stop}, {a:'Offline', b:c.none}, {a:'Moved at some point today', b:last.totals.out + ' of ' + last.totals.bikes}].map(function(x){ return {a:x.a, b:String(x.b), href:'control'}; })));
+        return;
+      }
+      if(/most|top|farthest|furthest|longest|km|distance|least/.test(q)){
+        var K = tally(function(d){ return d.move.map(function(m){ return Object.assign({_v:m.km}, m); }); }).sort(function(a, b){ return b.sum - a.sum; });
+        if(/least|lowest/.test(q)) K.reverse();
+        card(raw, (/least|lowest/.test(q) ? 'Least' : 'Most') + ' km ' + P.lb, list(K.slice(0, 10).map(function(x){ return {a:x.name, b:x.sum.toFixed(1) + ' km' + (multi ? ' over ' + x.n + ' day' + (x.n > 1 ? 's' : '') : ''), href:pl(x.reg)}; })));
+        return;
+      }
+      if(/nurser(y|ies)|staffed|reached/.test(q)){
+        var by = {}; last.arrivals.forEach(function(a){ (by[a.place] = by[a.place] || []).push(a); });
+        card(raw, last.totals.placesReached + ' of ' + last.totals.placesTotal + ' nurseries reached ' + (multi ? 'today' : P.lb), list(Object.keys(by).map(function(k){ var g = by[k], ok = g.filter(function(a){ return a.arrived; }); return {a:k, b: ok.length ? ok.map(function(a){ return a.name + ' ' + a.arrivedTxt; }).join(', ') : 'not reached', href:'places'}; })));
+        return;
+      }
+      if(person){
+        var rows = days.map(function(d){ var m = d.move.find(function(x){ return x.reg === person.vehicle; }), a = d.arrivals.find(function(x){ return x.reg === person.vehicle; });
+          return {a:new Date(d.date + 'T12:00:00Z').toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'}),
+            b:(m ? m.km.toFixed(1) + ' km, started ' + D.pkt(m.first) : 'did not move') + (a && /late|ontime|absent/.test(a.status) ? ' · ' + (a.status === 'late' ? 'late ' + D.hm(a.lateMin) : a.status === 'ontime' ? 'on time' : 'did not arrive') : ''), href:pl(person.vehicle)}; }).reverse();
+        card(raw, person.short + ' ' + P.lb, list(rows), '<a href="' + pl(person.vehicle) + '">Open their page</a>');
+        return;
+      }
+      card(raw, 'I could not match that question', '<p class="hint">Try one of the examples above, or name a person or a nursery.</p>');
+    }).catch(function(){ wait.querySelector('h2').textContent = 'Could not load the data just now.'; });
+  }
+  var pre = new URLSearchParams(location.search).get('q'); if(pre){ $('q').value = pre; ask(pre); }
+})();
+</script>
+</body>
+</html>

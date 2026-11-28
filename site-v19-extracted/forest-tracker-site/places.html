@@ -76,8 +76,8 @@ td small{color:var(--muted)}
 <header><div class="wrap">
   <div class="top"><a class="back" href="today" aria-label="Back to Today">‹</a><h1>Places &amp; schedules</h1><span class="spacer"></span><span id="nt-slot" style="display:flex"></span><span class="saved" id="saved"></span><a class="btn" href="stops">Stops &amp; reasons</a></div>
   <div class="tabs" role="tablist">
-    <button role="tab" data-t="places" aria-selected="true">Places</button><button role="tab" data-t="sched" aria-selected="false">Who goes where</button>
-    <button role="tab" data-t="phones" aria-selected="false">Staff phones</button><button role="tab" data-t="settings" aria-selected="false">Rules</button>
+    <button role="tab" class="pic" style="--pic:url(assets/btn/autumn-aerial.webp)" data-t="places" aria-selected="true">Places</button><button role="tab" class="pic" style="--pic:url(assets/btn/lake-cabin.webp)" data-t="sched" aria-selected="false">Who goes where</button>
+    <button role="tab" class="pic" style="--pic:url(assets/btn/wet-leaves.webp)" data-t="phones" aria-selected="false">Staff phones</button><button role="tab" class="pic" style="--pic:url(assets/btn/teal-wood.webp)" data-t="settings" aria-selected="false">Rules</button>
   </div>
 </div></header>
 
@@ -144,6 +144,11 @@ td small{color:var(--muted)}
   document.querySelector('.tabs').onclick = function(e){ var b = e.target.closest('[data-t]'); if(!b) return;
     document.querySelectorAll('.tabs [data-t]').forEach(function(x){ x.setAttribute('aria-selected', x === b); $('t-' + x.getAttribute('data-t')).hidden = x !== b; });
     if(b.getAttribute('data-t') === 'places') setTimeout(function(){ map.invalidateSize(); }, 50); };
+  function fromHash(){ var m = /^#(places|sched|phones|settings)(?:=(.+))?$/.exec(location.hash); if(!m) return;
+    var b = document.querySelector('.tabs [data-t="' + m[1] + '"]'); if(b) b.click();
+    if(m[2]) setTimeout(function(){ var tr = document.querySelector('#' + m[1] + ' tr[data-reg="' + decodeURIComponent(m[2]).replace(/"/g, '') + '"]');
+      if(tr){ tr.scrollIntoView({block:'center'}); tr.style.outline = '2px solid #f2c94c'; tr.style.outlineOffset = '-2px'; } }, 900); }
+  addEventListener('hashchange', fromHash); setTimeout(fromHash, 0);
 
   /* ---------- map ---------- */
   var map = L.map('map').setView([31.52, 74.35], 10);

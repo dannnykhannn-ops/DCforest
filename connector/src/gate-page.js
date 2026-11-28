@@ -33,6 +33,10 @@ button{font:inherit;cursor:pointer}
 .go{width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;font-weight:800;font-size:1rem;color:#1c2a10;background:linear-gradient(135deg,#fcde84,#e2b64a)}
 .go:disabled{opacity:.6;cursor:default}
 .go.cr{display:block;margin:0 0 12px;text-align:center;text-decoration:none;color:#fff;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .2s,border-color .2s}
+.go.cr.pic{position:relative;overflow:hidden;isolation:isolate;min-height:74px;display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 4px rgba(0,0,0,.9);border-color:rgba(255,255,255,.3)}
+.go.cr.pic::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--pic) center/cover;transition:transform 4s ease-out}
+.go.cr.pic::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(3,12,8,.78),rgba(3,12,8,.35))}
+.go.cr.pic:hover::before{transform:scale(1.12)}
 .go.cr:hover{background:rgba(255,255,255,.16)!important;border-color:#fcde84}
 .go.cr.tint{background:rgba(47,154,106,.28)!important;border-color:rgba(134,239,172,.45)}
 .go.cr.goldt{background:rgba(242,201,76,.18)!important;border-color:rgba(242,201,76,.7)}
@@ -124,9 +128,9 @@ a.mini{text-decoration:none;display:inline-block}
   <section id="vReviewer" class="panel" hidden>
     <h2>Reviewer access</h2>
     <p class="sub">Signed in as <b id="rvName"></b>. You can see everything the owner sees and leave notes; you cannot change settings.</p>
-    <a class="go cr tint" href="today">Open Today<small>What needs attention, who is out, search anyone</small></a>
-    <a class="go cr" href="./">Open the page<small>Tap Pin to leave a note on any spot</small></a>
-    <a class="go cr map" href="control">Open Control Room<small>Live map, people, stops</small></a>
+    <a class="go cr tint pic" style="--pic:url(/assets/btn/cypress-road.webp)" href="today">Open Today<small>What needs attention, who is out, search anyone</small></a>
+    <a class="go cr pic" style="--pic:url(/assets/btn/arch.webp)" href="./">Open the page<small>Tap Pin to leave a note on any spot</small></a>
+    <a class="go cr map pic" style="--pic:url(/assets/btn/canoe.webp)" href="control">Open Control Room<small>Live map, people, stops</small></a>
     <div class="theme"><div><b>My design</b><small id="rvThemeSub"></small></div>
       <div class="seg" id="rvSeg" role="group" aria-label="Design"><button type="button" data-rtheme="classic">Classic</button><button type="button" data-rtheme="new">New</button></div></div>
     <div class="foot"><button class="mini danger" id="bRvOut" type="button">Sign out on this device</button></div>
@@ -134,11 +138,13 @@ a.mini{text-decoration:none;display:inline-block}
 
   <section id="vAdmin" class="panel" hidden>
     <h2 style="margin-bottom:10px">Developer mode</h2>
-    <a class="go cr tint" href="today">Open Today<small>What needs you, who is out, search anyone</small></a>
-    <a class="go cr" href="./">Open my page<small>Your page with the owner tools: alerts, activity log, reports</small></a>
-    <a class="go cr goldt" href="command">Command Centre screen<small>Big-screen reveal of every nursery (add ?auto=1 for a wall screen)</small></a>
-    <a class="go cr" href="places">Places &amp; staff phones<small>Nurseries, who goes where, staff alert passes, rules</small></a>
-    <a class="go cr map" href="control">Open Control Room<small>Live map, people, routes (owner only)</small></a>
+    <a class="go cr tint pic" style="--pic:url(/assets/btn/cypress-road.webp)" href="today">Open Today<small>What needs you, who is out, search anyone</small></a>
+    <a class="go cr pic" style="--pic:url(/assets/btn/arch.webp)" href="./">Open my page<small>Your page with the owner tools: alerts, activity log, reports</small></a>
+    <a class="go cr goldt pic" style="--pic:url(/assets/btn/golden-tree.webp)" href="command">Command Centre screen<small>Big-screen reveal of every nursery (add ?auto=1 for a wall screen)</small></a>
+    <a class="go cr pic" style="--pic:url(/assets/btn/wheat.webp)" href="summary">Daily summary<small>6 pm report, arrivals at nurseries, stops and reasons; save as PDF</small></a>
+    <a class="go cr pic" style="--pic:url(/assets/btn/jungle-desk.webp)" href="ask">Ask a question<small>"Who was late this week?" "Where is Rizwan?"</small></a>
+    <a class="go cr pic" style="--pic:url(/assets/btn/autumn-aerial.webp)" href="places">Places &amp; staff phones<small>Nurseries, who goes where, staff alert passes, rules</small></a>
+    <a class="go cr map pic" style="--pic:url(/assets/btn/canoe.webp)" href="control">Open Control Room<small>Live map, people, routes (owner only)</small></a>
     <div class="theme"><div><b>My design</b><small id="themeSub"></small></div>
       <div class="seg" role="group" aria-label="Site design"><button type="button" data-theme="classic">Classic</button><button type="button" data-theme="new">New</button></div></div>
     <h2>Access passes</h2>

@@ -88,6 +88,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
 .spot h2{margin:.25rem 0 .4rem;font-family:Cinzel,serif;font-size:2.2rem;color:#fff}
 .spot p{margin:0;color:var(--ink);font-size:1.05rem}
 .spot p b{color:var(--green)}
+.spot.falls{background:linear-gradient(180deg,rgba(4,22,14,.55),rgba(4,22,14,.9)),url(assets/img-waterfall.webp) center 40%/cover;min-height:12rem;display:flex;flex-direction:column;justify-content:flex-end}
 /* intro */
 .intro{position:fixed;inset:0;z-index:900;display:grid;place-items:center;text-align:center;padding:1rem;background:radial-gradient(circle at 50% 45%,#0b2a1b,#020b07 70%);transition:opacity 1s}
 .intro.out{opacity:0;pointer-events:none}
@@ -221,7 +222,7 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
 
 <div class="hud left">
   <div class="stats" id="stats">
-    <div class="stat g ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,.08)"/><circle id="ringArc" cx="40" cy="40" r="32" stroke="#4ade80" stroke-linecap="round" stroke-dasharray="0 201"/></svg><div><b id="sIn">—</b><span>in the field now</span></div></div>
+    <div class="stat g ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,.08)"/><circle id="ringArc" cx="40" cy="40" r="32" stroke="#4ade80" stroke-linecap="round" stroke-dasharray="0 201"/></svg><div><b id="sIn">—</b><span>out right now</span></div></div>
     <div class="stat y"><b id="sMoved">—</b><span>moved today</span></div>
     <div class="stat c"><b id="sKm">—</b><span>km today</span></div>
     <div class="stat g"><b id="sNurs">—</b><span>nurseries staffed</span></div>
@@ -510,7 +511,7 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
     });
     var S = act && act.vehicles ? act.vehicles : {}, km = Math.round(regs.reduce(function(a, r){ return a + (S[r] ? S[r].km : 0); }, 0));
     spot('DAY IN 30 SECONDS', regs.length + ' routes today', '<b>' + km.toLocaleString('en-US') + ' km</b> covered · from ' + esc(D.pkt(t0)) + ' to ' + esc(D.pkt(t1)));
-    await wait(7000); unspot(); $('lapse').classList.remove('show');
+    $('spot').classList.add('falls'); await wait(7000); unspot(); setTimeout(function(){ $('spot').classList.remove('falls'); }, 800); $('lapse').classList.remove('show');
     map.removeLayer(lapse); bikeLayer.addTo(map); linkLayer.addTo(map); document.body.classList.remove('lapse-on');
     await fitAll(2.4); lapsing = false; running = false; idle();
   }
