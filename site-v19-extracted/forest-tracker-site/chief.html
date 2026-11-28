@@ -77,10 +77,11 @@ h2{font-family:Cinzel,serif;font-weight:700;letter-spacing:.14em;text-transform:
 .pn .go{color:var(--gold);font-weight:800;font-size:.86rem}
 .pn .chip{position:absolute;top:14px;left:14px;display:inline-flex;align-items:baseline;gap:6px;padding:6px 11px;border-radius:99px;background:rgba(3,12,8,.45);border:1px solid rgba(255,255,255,.3);-webkit-font-size:.8rem;font-weight:700;color:#e8f3ec}
 .pn .chip em{font-style:normal;font-family:Cinzel,serif;font-weight:800;font-size:1.15rem;color:#fff}
-.doors.more{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.panels.three{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}.panels.three .pn{height:clamp(220px,30vh,320px)}
 .doors.more .door{min-height:0;background:rgba(4,14,10,.35)}
 @media (max-width:1100px){ .doors{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-width:860px){ .panels{grid-template-columns:repeat(2,minmax(0,1fr))} .pn{height:260px} }
+@media (max-width:860px){ .panels.three{grid-template-columns:repeat(2,minmax(0,1fr))} .panels.three .pn:last-child{grid-column:1/-1} }
 @media (max-width:480px){ .panels{gap:8px;padding:8px} .pn{height:210px;padding:14px} .pn b{font-size:1.1rem} .pn small{display:none} .doors.more{grid-template-columns:1fr} }
 @media (max-width:860px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr))} .doors{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:480px){ .doors{grid-template-columns:1fr} .door{min-height:0} .clock{display:none} }
@@ -115,15 +116,15 @@ h2{font-family:Cinzel,serif;font-weight:700;letter-spacing:.14em;text-transform:
 
   <h2 class="reveal" style="animation-delay:1s">Your command</h2>
   <nav class="panels reveal" style="animation-delay:1.05s" aria-label="Command">
-    <a class="pn" style="--img:url(assets/wall-fern.webp)" href="today"><span class="chip"><em data-p="attn">—</em>need attention</span><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg><b>Today</b><small>What needs attention, who is out, who has not moved.</small><span class="go">Open →</span></a>
-    <a class="pn" style="--img:url(assets/panel-road.webp)" href="control"><span class="chip"><em data-p="inField">—</em>out right now</span><svg viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><b>Live map</b><small>Every bike by name; tap anyone for their day and stops.</small><span class="go">Open →</span></a>
-    <a class="pn" style="--img:url(assets/wall-leaves.webp)" href="stops"><span class="chip"><em data-p="stops">—</em>stops today</span><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><path d="M12 7v3.5M12 13h.01"/></svg><b>Stops &amp; reasons</b><small>Unscheduled stops with the staff's recorded reasons.</small><span class="go">Open →</span></a>
-    <a class="pn" style="--img:url(assets/wall-serenity.webp)" href="classic#reports"><span class="chip"><em data-p="km">—</em>km today</span><svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><b>Reports</b><small>Km, moving time and start times; print or download.</small><span class="go">Open →</span></a>
+    <a class="pn" style="--img:url(assets/btn-rain.webp)" href="today"><span class="chip"><em data-p="attn">—</em>need attention</span><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg><b>Today</b><small>What needs attention, who is out, who has not moved.</small><span class="go">Open →</span></a>
+    <a class="pn" style="--img:url(assets/btn-ride.webp)" href="control"><span class="chip"><em data-p="inField">—</em>out right now</span><svg viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><b>Live map</b><small>Every bike by name; tap anyone for their day and stops.</small><span class="go">Open →</span></a>
+    <a class="pn" style="--img:url(assets/btn-lake.webp)" href="stops"><span class="chip"><em data-p="stops">—</em>stops today</span><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><path d="M12 7v3.5M12 13h.01"/></svg><b>Stops &amp; reasons</b><small>Unscheduled stops with the staff's recorded reasons.</small><span class="go">Open →</span></a>
+    <a class="pn" style="--img:url(assets/btn-falls.webp)" href="classic#reports"><span class="chip"><em data-p="km">—</em>km today</span><svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><b>Reports</b><small>Km, moving time and start times; print or download.</small><span class="go">Open →</span></a>
   </nav>
-  <nav class="doors more reveal" style="animation-delay:1.15s" aria-label="More">
-    <a class="door" href="today#people"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9-.2 5 1.8 5.5 4.8"/></svg><b>People</b><small>Every officer and ranger, with a full profile each.</small><span class="go">Open →</span></a>
-    <a class="door" href="command" style="border-color:rgba(242,201,76,.7);background:linear-gradient(160deg,rgba(242,201,76,.22),rgba(255,255,255,.03))"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><b>Command Centre screen</b><small>The big-screen view: one tap reveals every nursery and who is there.</small><span class="go">Launch →</span></a>
-    <a class="door" href="places"><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7 8.5 4 3 4c0 5 3.5 8 9 8z"/><path d="M12 14c0-4 3-7 8.5-7 0 4-3 7-8.5 7z"/></svg><b>Nurseries</b><small>Every nursery on the map and who is posted where.</small><span class="go">Open →</span></a>
+  <nav class="panels three reveal" style="animation-delay:1.15s" aria-label="More">
+    <a class="pn" style="--img:url(assets/video/tree-phone.webp)" href="today#people"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9-.2 5 1.8 5.5 4.8"/></svg><b>People</b><small>Every officer and ranger, with a full profile each.</small><span class="go">Open →</span></a>
+    <a class="pn" style="--img:url(assets/video/storm-phone.webp)" href="command"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><b>Command Centre screen</b><small>The big-screen view: one tap reveals every nursery and who is there.</small><span class="go">Launch →</span></a>
+    <a class="pn" style="--img:url(assets/btn-nursery.webp)" href="places"><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7 8.5 4 3 4c0 5 3.5 8 9 8z"/><path d="M12 14c0-4 3-7 8.5-7 0 4-3 7-8.5 7z"/></svg><b>Nurseries</b><small>Every nursery on the map and who is posted where.</small><span class="go">Open →</span></a>
   </nav>
 
   <div class="lead reveal" style="animation-delay:1.2s"><img src="assets/dcf-face.webp" alt=""><span>Majid Shamrez · Deputy Conservator of Forest<br>Live data from the vehicle tracking portal, updated every 5 minutes.</span></div>
