@@ -18,7 +18,7 @@ html{height:100%}
 body{margin:0;min-height:100%;box-sizing:border-box;font-family:Figtree,system-ui,sans-serif;color:#e8f1df;background:#071a0d;display:flex;padding:76px 16px 24px;background-attachment:fixed;
   background-image:linear-gradient(rgba(4,16,14,.28),rgba(4,16,14,.55)),url(/assets/wall-fern.webp);background-size:cover;background-position:center top}
 .card{width:100%;max-width:420px;margin:auto;padding:30px 26px 26px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 40%,rgba(6,24,18,.18));border:1px solid rgba(255,255,255,.18);
-  box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+  box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .logo{width:68px;height:68px;border-radius:18px;display:block;margin:0 auto 14px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 h1{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:1.6rem;color:#fcde84;line-height:1.15}
 .org{margin:6px 0 20px;color:#b9cfa9;font-size:.86rem}
@@ -77,6 +77,7 @@ li.used code{color:#8fa583;text-decoration:line-through}
 .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
 a.mini{text-decoration:none;display:inline-block}
 </style>
+<script src="/bgvideo.js" data-phone="/assets/video/pines-phone.mp4" data-wide="/assets/video/fern-wide.mp4" data-shade=".35"></script>
 </head>
 <body>
 <button class="crown" id="crown" type="button" aria-label="DCF Command Centre" title="DCF Command Centre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-1.6-9.2-4.6 3.9L12 5.5l-2.8 7.2-4.6-3.9z"/><path d="M4 20.5h16"/></svg></button>

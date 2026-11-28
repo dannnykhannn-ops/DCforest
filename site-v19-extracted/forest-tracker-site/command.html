@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#020b07">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png?v=3">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://server.arcgisonline.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Figtree:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
@@ -115,6 +115,52 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
 .ctrl{position:fixed;z-index:600;right:1.6rem;bottom:4.1rem;display:flex;gap:.5rem}
 .ctrl a,.ctrl button{pointer-events:auto;padding:.5rem .75rem;border-radius:.6rem;border:1px solid var(--line);background:var(--glass);color:var(--muted);font:700 .8rem Figtree,sans-serif;cursor:pointer;text-decoration:none}
 .tabs{display:none}
+/* mission briefing: side screens that open when the map locks onto a nursery */
+.bp{position:fixed;z-index:560;top:5.8rem;width:23rem;max-height:calc(100vh - 11rem);overflow:hidden;padding:1rem 1.15rem 1.1rem;font-family:"JetBrains Mono",monospace;color:#d7f5e8;
+  background:linear-gradient(160deg,rgba(6,34,24,.92),rgba(2,12,8,.94));border:1px solid rgba(56,225,198,.6);
+  box-shadow:0 0 34px rgba(56,225,198,.22),inset 0 0 40px rgba(56,225,198,.07);
+  clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));
+  opacity:0;transform:scaleY(.015);transform-origin:50% 0;pointer-events:none;visibility:hidden}
+.bp.l{left:1.6rem}.bp.r{right:1.6rem}
+.bp.on{visibility:visible;animation:bpIn .7s cubic-bezier(.2,.9,.2,1) forwards}
+.bp.off{visibility:visible;animation:bpOut .35s ease-in forwards}
+@keyframes bpIn{0%{opacity:0;transform:scaleY(.015)}18%{opacity:1;transform:scaleY(.015)}26%{opacity:.35}34%{opacity:1}70%{transform:scaleY(1.03)}100%{opacity:1;transform:scaleY(1)}}
+@keyframes bpOut{0%{opacity:1;transform:scaleY(1)}60%{opacity:.8;transform:scaleY(.015)}100%{opacity:0;transform:scaleY(.015)}}
+.bp::before{content:"";position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(180deg,transparent,rgba(56,225,198,.16),transparent);animation:sweep 2.6s linear infinite}
+@keyframes sweep{to{top:130%}}
+.bp::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(56,225,198,.05) 0 1px,transparent 1px 3px);pointer-events:none}
+.bh{display:flex;align-items:center;gap:.5rem;font-size:.68rem;letter-spacing:.22em;color:var(--cyan)}
+.bh i{width:.55rem;height:.55rem;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse .9s steps(2) infinite}
+.bh em{margin-left:auto;font-style:normal;color:rgba(215,245,232,.55);letter-spacing:.08em}
+.bp h3{margin:.45rem 0 .7rem;font-family:Cinzel,serif;font-size:1.45rem;line-height:1.15;color:var(--gold);text-shadow:0 0 18px rgba(242,201,76,.35)}
+.kv{display:grid;grid-template-columns:7.2rem 1fr;gap:.5rem;padding:.38rem 0;border-top:1px dashed rgba(56,225,198,.22);font-size:.82rem;opacity:0;transform:translateX(-8px);transition:opacity .25s,transform .25s}
+.kv.in{opacity:1;transform:none}
+.kv span{color:rgba(215,245,232,.55);letter-spacing:.1em;font-size:.7rem;padding-top:.1rem}
+.kv b{font-weight:700;color:#fff;word-break:break-word}
+.kv b.g{color:var(--green)}.kv b.y{color:var(--amber)}.kv b.r{color:var(--red)}
+.meter{display:flex;gap:3px;margin-top:.15rem}.meter i{flex:1;height:.42rem;background:rgba(255,255,255,.1)}.meter i.f{background:var(--k,var(--green));box-shadow:0 0 6px var(--k,var(--green))}
+.pr{display:grid;grid-template-columns:2.6rem 1fr auto;gap:.65rem;align-items:center;padding:.5rem 0;border-top:1px dashed rgba(56,225,198,.22);opacity:0;transform:translateX(8px);transition:opacity .25s,transform .25s}
+.pr.in{opacity:1;transform:none}
+.pr .av{width:2.6rem;height:2.6rem;border:1px solid rgba(56,225,198,.6);background:#0b2a1e center 15%/cover;display:grid;place-items:center;font-weight:700;color:var(--cyan);font-size:.8rem;clip-path:polygon(0 0,80% 0,100% 20%,100% 100%,20% 100%,0 80%)}
+.pr b{display:block;font-family:Figtree,sans-serif;font-weight:800;font-size:.95rem;color:#fff}
+.pr small{display:block;font-size:.7rem;color:rgba(215,245,232,.6)}
+.pr em{font-style:normal;font-size:.66rem;letter-spacing:.12em;padding:.22rem .45rem;border:1px solid var(--k);color:var(--k);white-space:nowrap}
+.ret{position:fixed;z-index:540;width:240px;height:240px;margin:-120px 0 0 -120px;pointer-events:none;opacity:0;transition:opacity .3s}
+.ret.on{opacity:1}
+.ret i{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(56,225,198,.75);animation:spin 9s linear infinite}
+.ret i:nth-child(2){inset:34px;border:1px solid rgba(242,201,76,.8);border-left-color:transparent;border-right-color:transparent;animation:spin 3.5s linear infinite reverse}
+.ret i:nth-child(3){inset:-30px;border:1px solid rgba(56,225,198,.25);border-top-color:transparent;animation:spin 14s linear infinite}
+.ret b{position:absolute;inset:40px;background:
+  linear-gradient(var(--gold),var(--gold)) 0 0/22px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) 0 0/2px 22px no-repeat,
+  linear-gradient(var(--gold),var(--gold)) 100% 0/22px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) 100% 0/2px 22px no-repeat,
+  linear-gradient(var(--gold),var(--gold)) 0 100%/22px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) 0 100%/2px 22px no-repeat,
+  linear-gradient(var(--gold),var(--gold)) 100% 100%/22px 2px no-repeat,linear-gradient(var(--gold),var(--gold)) 100% 100%/2px 22px no-repeat}
+.ret.on b{animation:lock .8s cubic-bezier(.2,.9,.2,1)}
+.ret s{position:absolute;left:50%;top:-40px;bottom:-40px;width:1px;background:linear-gradient(transparent,rgba(56,225,198,.6) 30%,transparent 45%,transparent 55%,rgba(56,225,198,.6) 70%,transparent)}
+.ret s+s{left:-40px;right:-40px;top:50%;bottom:auto;width:auto;height:1px;background:linear-gradient(90deg,transparent,rgba(56,225,198,.6) 30%,transparent 45%,transparent 55%,rgba(56,225,198,.6) 70%,transparent)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes lock{0%{transform:scale(2.4);opacity:0}60%{opacity:1}100%{transform:scale(1)}}
+body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition:opacity .5s}
 .lapse{left:50%;top:5.6rem;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .6s}
 .lapse.show{opacity:1}
 .lapse small{display:block;font-family:"JetBrains Mono",monospace;color:var(--cyan);letter-spacing:.25em;font-size:.8rem}
@@ -151,6 +197,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
   .ctrl{top:3.6rem;bottom:auto;right:.7rem;display:none}
   body.sheet .spot{opacity:0!important}
   .lapse{top:9.6rem}.lapse b{font-size:2.4rem}
+  .bp{width:calc(100vw - 1.4rem);left:.7rem!important;right:auto!important;padding:.8rem .9rem}
+  .bp.l{top:9.2rem;max-height:30vh}.bp .opt{display:none}.bp .pr:nth-of-type(n+4){display:none}.bp.r{top:auto;bottom:calc(6.9rem + env(safe-area-inset-bottom));max-height:26vh}
+  .bp h3{font-size:1.15rem;margin:.3rem 0 .4rem}.kv{grid-template-columns:6rem 1fr;font-size:.74rem;padding:.25rem 0}
+  .ret{width:150px;height:150px;margin:-75px 0 0 -75px}
+  body.briefing .hud.left{opacity:1!important}
   .leaflet-control-attribution{display:none}
 }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
@@ -185,9 +236,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
 <div class="hud nurs" id="nurs"><h3>NURSERIES</h3></div>
 <div class="hud spot" id="spot"><div class="k" id="spotK"></div><h2 id="spotH"></h2><p id="spotP"></p></div>
 <div class="hud lapse" id="lapse"><small>DAY IN 30 SECONDS</small><b id="lapseT">--:--</b><div class="pb"><i id="lapseP"></i></div></div>
+<div class="bp l" id="bpL" aria-live="polite"></div><div class="bp r" id="bpR"></div><div class="ret" id="ret"><i></i><i></i><i></i><b></b><s></s><s></s></div>
 <div class="hud ticker"><span class="lb">LIVE</span><div class="run" id="run"></div></div>
 <div class="tabs" id="tabs"><button type="button" class="on" data-t="">Map</button><button type="button" data-t="nurs">Nurseries<b id="tN">–</b></button><button type="button" data-t="now">Idle<b id="tI">–</b></button><button type="button" data-t="day">▶ Day</button></div>
-<div class="ctrl"><button type="button" id="voiceBtn" aria-pressed="true">🔊 Voice on</button><button type="button" id="dayBtn">▶ Day in 30 s</button><button type="button" id="replay">↻ Replay intro</button><button type="button" id="fs">⛶ Full screen</button><a href="chief">Exit</a></div>
+<div class="ctrl"><button type="button" id="dayBtn">▶ Day in 30 s</button><button type="button" id="replay">↻ Replay intro</button><button type="button" id="fs">⛶ Full screen</button><a href="chief">Exit</a></div>
 
 <div class="intro" id="intro">
   <video id="introV" muted loop playsinline preload="auto" poster="assets/video/wall-poster.webp"></video>
@@ -208,8 +260,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
   var D = window.DCF, $ = function(id){ return document.getElementById(id); }, esc = D.esc;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var map = L.map('map', {zoomControl:false, attributionControl:true, zoomSnap:0.25}).setView([30.4, 70.5], 5);
-  var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, maxNativeZoom:18, keepBuffer:6, attribution:'Imagery © Esri'}).addTo(map);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, maxNativeZoom:18, opacity:.7}).addTo(map);
+  var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, maxNativeZoom:18, keepBuffer:4, updateWhenZooming:false, updateWhenIdle:true, attribution:'Imagery © Esri'}).addTo(map);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom:13, updateWhenZooming:false, updateWhenIdle:true, opacity:.7}).addTo(map);
   function zl(){ $('map').classList.toggle('far', map.getZoom() < 8); } map.on('zoomend', zl); zl();
   var nursLayer = L.layerGroup().addTo(map), bikeLayer = L.layerGroup().addTo(map), linkLayer = L.layerGroup().addTo(map);
 
@@ -302,12 +354,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
   /* tap a nursery or a person: fly there and show the card */
   async function focusPlace(i){
     var p = P[i]; if(!p || running) return; closeSheet(); document.querySelectorAll('.nc').forEach(function(e, k){ e.classList.toggle('on', k === i); });
-    await fly([p.lat, p.lon], 15, 1.8);
-    spot('NURSERY', p.name.replace(/^Extension Nursery,?\s*/i,''), p.present ? '<b>' + p.present + ' of ' + p.expected + ' present</b> · ' + esc(p.people.filter(function(x){ return x.here; }).map(function(x){ return x.name; }).join(', ')) : (p.people.some(function(x){ return x.visited; }) ? 'Visited earlier today · nobody there now' : 'No one has reached it yet today'));
-    clearTimeout(focusPlace.t); focusPlace.t = setTimeout(unspot, 8000);
+    unbrief(true); await fly([p.lat, p.lon], 15, 1.8);
+    brief(p, 'TARGET LOCKED');
+    clearTimeout(focusPlace.t); focusPlace.t = setTimeout(unbrief, 12000);
   }
   async function focusBike(i){
-    var x = still[i]; if(!x || running) return; closeSheet();
+    var x = still[i]; if(!x || running) return; closeSheet(); unbrief(true);
     await fly([x.v.lat, x.v.lon], 16, 1.8);
     spot(SC[x.v.state][1].toUpperCase() + (x.t ? ' · ' + dur(Date.now() / 1000 - x.t) : ''), D.person(x.v.reg).name, esc(x.v.reg) + ' · ' + (x.at ? 'at ' + esc(x.at.name.replace(/^Extension Nursery,?\s*/i,'')) : '<span data-place="' + x.v.lat + ',' + x.v.lon + '">locating…</span>'));
     if(D.fillPlaces) D.fillPlaces($('spot'));
@@ -319,7 +371,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
   $('tabs').addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; var t = b.dataset.t; if(t === 'day'){ closeSheet(); dayLapse(); return; }
     var was = t && $(t).classList.contains('open'); closeSheet(); if(!t || was) return;
     $(t).classList.add('open'); document.body.classList.add('sheet'); document.querySelectorAll('#tabs button').forEach(function(x){ x.classList.toggle('on', x === b); }); });
-  map.on('click', closeSheet);
+  map.on('click', function(){ closeSheet(); if(!running) unbrief(); });
 
   function drawTicker(){
     var items = [];
@@ -331,10 +383,55 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
     var txt = items.slice(0, 14).map(function(i){ return '<b>◆</b>' + esc(i[1]); }).join('') || '<b>◆</b>All quiet across the division';
     $('run').innerHTML = txt; $('run').style.setProperty('--dur', Math.max(30, items.length * 7) + 's');
   }
+  /* ---- mission briefing ---- */
+  var briefT = [], briefLL = null;
+  function km(a, b, c, d){ var R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+  function placeRet(){ if(!briefLL) return; var pt = map.latLngToContainerPoint(briefLL); $('ret').style.left = pt.x + 'px'; $('ret').style.top = pt.y + 'px'; }
+  map.on('move zoom', placeRet);
+  function typeIn(el, txt, ms){ var i = 0; el.textContent = ''; var t = setInterval(function(){ el.textContent = txt.slice(0, ++i); if(i >= txt.length) clearInterval(t); }, ms || 18); briefT.push(t); }
+  function brief(p, kicker){
+    unbrief(true); document.body.classList.add('briefing');
+    var V = {}; (fleet ? fleet.vehicles : []).forEach(function(v){ V[v.reg] = v; });
+    var here = p.people.filter(function(x){ return x.here; }).length, first = p.people.filter(function(x){ return x.since; }).sort(function(a, b){ return a.since - b.since; })[0];
+    var st = here ? ['STAFFED', 'g'] : first ? ['VISITED · NOBODY NOW', 'y'] : ['NOT REACHED', 'r'];
+    var last = p.people.map(function(x){ var v = V[x.reg]; return v && v.reportedAt ? Date.parse(v.reportedAt) : 0; }).sort().pop();
+    var parts = p.name.split(','), sector = parts.length > 1 ? parts.slice(1).join(',').trim() : (p.name.match(/\(([^)]+)\)/) || [, 'Punjab'])[1];
+    var rows = [['COORDINATES', p.lat.toFixed(5) + '°N  ' + p.lon.toFixed(5) + '°E'], ['SECTOR', sector.toUpperCase()], ['PERIMETER', (p.radius || 200) + ' m radius'],
+      ['STATUS', st[0], st[1]], ['FIRST ARRIVAL', first ? D.pkt(first.since) : '—'], ['LAST SIGNAL', last ? D.ago(new Date(last).toISOString()).toUpperCase() : 'NO SIGNAL'], ['PERSONNEL', here + ' / ' + p.expected + ' ON SITE', here ? 'g' : 'r']];
+    var L = $('bpL');
+    L.innerHTML = '<div class="bh"><i></i>' + esc(kicker) + '<em>' + esc(new Date().toLocaleTimeString('en-GB', {timeZone:'Asia/Karachi'})) + '</em></div><h3></h3>' +
+      rows.map(function(r, k){ return '<div class="kv' + (k === 1 || k === 2 || k === 5 ? ' opt' : '') + '"><span>' + r[0] + '</span><b class="' + (r[2] || '') + '"></b></div>'; }).join('') +
+      '<div class="kv opt"><span>COVERAGE</span><div class="meter" style="--k:' + (here ? 'var(--green)' : 'var(--red)') + '">' + Array.from({length:10}, function(_, k){ return '<i class="' + (p.expected && k < Math.round(here / p.expected * 10) ? 'f' : '') + '"></i>'; }).join('') + '</div></div>';
+    var R = $('bpR');
+    R.innerHTML = '<div class="bh"><i></i>PERSONNEL FILE<em>' + p.expected + ' ASSIGNED</em></div><h3>On the ground</h3>' + (p.people.length ? p.people.map(function(x){
+      var v = V[x.reg], d = v && v.lat != null ? km(v.lat, v.lon, p.lat, p.lon) : null, per = D.person(x.reg);
+      var tag = x.here ? ['ON SITE', 'var(--green)'] : x.visited ? ['LEFT SITE', 'var(--amber)'] : ['NOT ARRIVED', 'var(--red)'];
+      var sub = x.here ? 'since ' + (x.since ? D.pkt(x.since) : 'today') : d != null ? d.toFixed(1) + ' km away · ' + (v.state === 'moving' ? 'moving' : v.state === 'none' ? 'offline' : 'standing') : 'no position';
+      return '<div class="pr"><div class="av"' + (per.photo ? ' style="background-image:url(' + per.photo + ')">' : '>' + esc(D.initials(per.name))) + '</div><div><b>' + esc(per.name) + '</b><small>' + esc(x.reg + ' · ' + sub) + '</small></div><em style="--k:' + tag[1] + '">' + tag[0] + '</em></div>';
+    }).join('') : '<div class="kv in"><span>NONE</span><b>No one assigned here yet</b></div>');
+    briefLL = [p.lat, p.lon]; placeRet();
+    L.classList.add('on'); $('ret').classList.add('on');
+    briefT.push(setTimeout(function(){ R.classList.add('on'); }, 260));
+    briefT.push(setTimeout(function(){ typeIn(L.querySelector('h3'), p.name.replace(/^Extension Nursery,?\s*/i,''), 28); }, 450));
+    L.querySelectorAll('.kv').forEach(function(el, k){ briefT.push(setTimeout(function(){ el.classList.add('in'); var b = el.querySelector('b'); if(b) typeIn(b, rows[k] ? rows[k][1] : b.textContent, 14); }, 700 + k * 170)); });
+    R.querySelectorAll('.pr').forEach(function(el, k){ briefT.push(setTimeout(function(){ el.classList.add('in'); }, 900 + k * 200)); });
+  }
+  function unbrief(quick){
+    briefT.forEach(function(t){ clearTimeout(t); clearInterval(t); }); briefT = [];
+    ['bpL', 'bpR'].forEach(function(id){ var e = $(id); if(e.classList.contains('on')){ e.classList.remove('on'); if(!quick){ e.classList.add('off'); setTimeout(function(){ e.classList.remove('off'); }, 400); } } });
+    $('ret').classList.remove('on'); document.body.classList.remove('briefing'); briefLL = null;
+  }
+  /* fetch the close-up pictures of every nursery ahead of time, a few at a time */
+  var preQ = [], preN = 0;
+  function preTile(z, x, y){ preQ.push('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x); pump(); }
+  function pump(){ while(preN < 3 && preQ.length){ preN++; var im = new Image(); im.onload = im.onerror = function(){ preN--; pump(); }; im.src = preQ.shift(); } }
+  function prefetch(list, z){ list.forEach(function(p){ var n = Math.pow(2, z), x = Math.floor((p.lon + 180) / 360 * n), r = p.lat * Math.PI / 180, y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
+    for(var dy = -1; dy <= 1; dy++) for(var dx = -2; dx <= 2; dx++) preTile(z, x + dx, y + dy); }); }
+
   function spot(k, h, p){ $('spotK').textContent = k; $('spotH').textContent = h; $('spotP').innerHTML = p; $('spot').classList.add('show'); }
   function unspot(){ $('spot').classList.remove('show'); }
   function wait(ms){ return new Promise(function(r){ setTimeout(r, reduce ? Math.min(ms, 300) : ms); }); }
-  function tiles(){ return new Promise(function(r){ var t = setTimeout(r, 2500); if(!sat.isLoading || !sat.isLoading()){ clearTimeout(t); return r(); } sat.once('load', function(){ clearTimeout(t); r(); }); }); }
+  function tiles(){ return new Promise(function(r){ var t = setTimeout(r, 4500); if(!sat.isLoading || !sat.isLoading()){ clearTimeout(t); return r(); } sat.once('load', function(){ clearTimeout(t); r(); }); }); }
   function fly(ll, z, s){ return new Promise(function(r){ map.once('moveend', function(){ r(); }); if(reduce) map.setView(ll, z); else map.flyTo(ll, z, {duration:s || 2.4, easeLinearity:.15}); }).then(tiles); }
   /* keep the nurseries clear of the side panels, the ticker and (on a phone) the tab bar */
   function pad(){ var ph = innerWidth <= 820, l = document.querySelector('.hud.left').getBoundingClientRect(), n = $('nurs').getBoundingClientRect(), fs = parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -350,19 +447,15 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
     document.querySelectorAll('.hud.left,.hud.nurs').forEach(function(e){ e.style.opacity = 0; });
     map.setView([30.4, 70.5], 5);
     await wait(500);
-    speakMorning();
     spot('INITIALISING', 'Punjab', 'Bringing the division into view');
     await fly(allBounds().getCenter(), 7.5, 3.2);
     await fitAll(2);
     unspot(); drawNurseries(); await wait(600);
     for(var i = 0; i < P.length; i++){
       var p = P[i]; document.querySelectorAll('.nc').forEach(function(e){ e.classList.remove('on'); }); var c = $('nc' + i); if(c) c.classList.add('on');
-      await fly([p.lat, p.lon], 14.5, 2.2); await wait(700);
-      var here = p.people.filter(function(x){ return x.here; }), first = p.people.filter(function(x){ return x.since; }).sort(function(a, b){ return a.since - b.since; })[0];
-      spot('NURSERY ' + (i + 1) + ' OF ' + P.length, p.name.replace(/^Extension Nursery,?\s*/i,''),
-        here.length ? '<b>' + here.length + ' of ' + p.expected + ' present</b> · ' + esc(here.map(function(x){ return x.name; }).join(', ')) + (first ? ' · first arrival ' + esc(D.pkt(first.since)) : '')
-          : first ? 'Visited today from ' + esc(D.pkt(first.since)) + ' · nobody there right now' : 'No one has reached this nursery yet today');
-      await wait(3000); unspot(); await wait(300);
+      await fly([p.lat, p.lon], 14, 2.2);
+      brief(p, 'TARGET ' + (i + 1) + ' OF ' + P.length);
+      await wait(4800); unbrief(); await wait(450);
     }
     document.querySelectorAll('.nc').forEach(function(e){ e.classList.remove('on'); });
     await fitAll(2.4);
@@ -379,33 +472,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
       if(running || !P.length || document.body.classList.contains('sheet') || Date.now() - lastTouch < 60000) return;
       var p = P[i++ % P.length]; document.querySelectorAll('.nc').forEach(function(e, k){ e.classList.toggle('on', k === P.indexOf(p)); });
       await fly([p.lat, p.lon], 14, 2.4);
-      spot('SPOTLIGHT', p.name.replace(/^Extension Nursery,?\s*/i,''), p.present ? '<b>' + p.present + ' of ' + p.expected + ' present</b> · ' + esc(p.people.filter(function(x){ return x.here; }).map(function(x){ return x.name; }).join(', ')) : 'Nobody on site right now');
-      await wait(6000); unspot();
+      brief(p, 'SPOTLIGHT');
+      await wait(7000); unbrief(); await wait(400);
       await fitAll(2.4);
       document.querySelectorAll('.nc').forEach(function(e){ e.classList.remove('on'); });
     }, 25000);
-  }
-
-  /* voice line: "Good morning, sir. 38 staff are in the field. All nurseries are staffed." */
-  var voiceOn = true; try{ voiceOn = localStorage.getItem('cc-voice') !== 'off'; }catch(e){}
-  function setVoiceBtn(){ $('voiceBtn').textContent = voiceOn ? '🔊 Voice on' : '🔇 Voice off'; $('voiceBtn').setAttribute('aria-pressed', voiceOn); }
-  setVoiceBtn();
-  $('voiceBtn').onclick = function(){ voiceOn = !voiceOn; try{ localStorage.setItem('cc-voice', voiceOn ? 'on' : 'off'); }catch(e){} if(!voiceOn && window.speechSynthesis) speechSynthesis.cancel(); setVoiceBtn(); };
-  function say(text){
-    if(!voiceOn || !window.speechSynthesis) return;
-    try{ speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices();
-      var v = vs.filter(function(x){ return /en[-_](GB|IN|PK)/i.test(x.lang) && /male|daniel|google uk english male|ravi|arthur/i.test(x.name); })[0] || vs.filter(function(x){ return /^en[-_]GB/i.test(x.lang); })[0] || vs.filter(function(x){ return /^en/i.test(x.lang); })[0];
-      if(v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = .92; u.pitch = .9; speechSynthesis.speak(u); }catch(e){}
-  }
-  if(window.speechSynthesis) speechSynthesis.getVoices();
-  function speakMorning(){
-    var S = act && act.vehicles ? act.vehicles : {}, out = Object.keys(S).filter(function(k){ return S[k] && S[k].movingMin > 0; }).length;
-    var staffed = P.filter(function(p){ return p.present > 0; }).length;
-    var h = +new Date().toLocaleString('en-US', {hour:'numeric', hour12:false, timeZone:'Asia/Karachi'});
-    var line = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', sir. ' +
-      (out ? out + (out === 1 ? ' staff member is' : ' staff are') + ' in the field.' : 'No one has gone out yet today.') + ' ' +
-      (!P.length ? '' : staffed === P.length ? 'All nurseries are staffed.' : staffed === 0 ? 'No nursery is staffed yet.' : staffed + ' of ' + P.length + ' nurseries are staffed.');
-    say(line);
   }
 
   /* Day in 30 seconds: every route of the day replayed as a time-lapse */
@@ -422,7 +493,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
     var lapse = L.layerGroup().addTo(map), cols = ['#38e1c6','#4ade80','#f2c94c','#60a5fa','#f472b6','#a78bfa','#fb923c'];
     var tracks = regs.map(function(r, i){ var k = cols[i % cols.length];
       return {pts:V[r], k:k, i:0, line:L.polyline([], {color:k, weight:2.4, opacity:.85}).addTo(lapse), head:null}; });
-    $('lapse').classList.add('show'); say('Here is the day in thirty seconds.');
+    $('lapse').classList.add('show');
     var dur = reduce ? 3000 : 30000, start = performance.now();
     await new Promise(function(done){
       (function frame(now){
@@ -456,14 +527,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
       D.get('api/trail.json?date=' + day).catch(function(){ return null; }), D.get('api/activity.json?date=' + day).catch(function(){ return null; }),
       D.get('api/field/incidents?from=' + day).catch(function(){ return null; })]).then(function(r){
       fleet = r[0] && r[0].available ? r[0] : null; if(r[1]){ places = r[1].places; assign = r[1].assign; } trail = r[2]; act = r[3]; inc = (r[4] && r[4].incidents) || [];
-      compute(); drawBikes(); if(!running){ drawNurseries(); drawStats(); } drawNow(); drawTicker(); $('tN').textContent = P.filter(function(p){ return p.present; }).length + '/' + P.length;
+      compute(); if(!prefetch.done && P.length){ prefetch.done = true; prefetch(P, 14); } drawBikes(); if(!running){ drawNurseries(); drawStats(); } drawNow(); drawTicker(); $('tN').textContent = P.filter(function(p){ return p.present; }).length + '/' + P.length;
     });
   }
   var steps = ['Linking to the tracking network…', 'Reading every bike…', 'Mapping the nurseries…', 'Ready.'], si = 0;
   var bootT = setInterval(function(){ $('boot').textContent = steps[Math.min(si++, steps.length - 1)]; }, 700);
   D.loadStaff().then(load).then(function(){ clearInterval(bootT); $('boot').textContent = 'Ready. Tap BEGIN.'; });
   (function(){ var v = $('introV'); if(reduce || (navigator.connection && navigator.connection.saveData)) return;
-    v.src = 'assets/video/' + (innerWidth > 900 ? 'wall-1080.mp4' : 'wall-phone.mp4');
+    var nm = innerWidth > 900 && innerWidth >= innerHeight ? 'wall-1080' : 'storm-phone'; v.poster = 'assets/video/' + (nm === 'wall-1080' ? 'wall-poster' : nm) + '.webp'; v.src = 'assets/video/' + nm + '.mp4';
     v.addEventListener('playing', function(){ v.classList.add('on'); }, {once:true}); var p = v.play(); if(p && p.catch) p.catch(function(){}); })();
   $('goBtn').onclick = function(){ setTimeout(function(){ $('introV').pause(); }, 1200); $('intro').classList.add('out'); try{ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function(){}); }catch(e){} reveal(); };
   $('replay').onclick = reveal;
