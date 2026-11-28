@@ -16,8 +16,10 @@
 html,body{margin:0;min-height:100%}
 body{background:#04140c;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:hidden}
 a{color:inherit}
-.bg{position:fixed;inset:0;z-index:-2;background:url(assets/wall-serenity.webp) center 42%/cover;filter:saturate(1.05) brightness(.9)}
-.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,14,10,.35),rgba(4,14,10,.15) 40%,rgba(4,14,10,.45))}
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:#06140d url(assets/video/mist-poster.webp) center/cover}
+.bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s}
+.bg video.on{opacity:1}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 32%,rgba(4,14,10,.42),rgba(4,14,10,.12) 70%),linear-gradient(180deg,rgba(4,14,10,.45),rgba(4,14,10,.1) 35%,rgba(4,14,10,.55))}
 canvas#dust{position:fixed;inset:0;z-index:-1;pointer-events:none}
 .wrap{max-width:1180px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .top{display:flex;align-items:center;gap:12px}
@@ -62,14 +64,31 @@ h2{font-family:Cinzel,serif;font-weight:700;letter-spacing:.14em;text-transform:
 .lead{display:flex;align-items:center;gap:14px;justify-content:center;margin-top:30px;color:var(--muted);font-size:.9rem}
 .lead img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
 .foot{text-align:center;color:rgba(169,195,176,.7);font-size:.8rem;margin-top:26px}
+/* the four main doors: picture panels in a row, like the film */
+.panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:10px;border-radius:22px;background:rgba(255,255,255,.55);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.pn{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;height:clamp(300px,42vh,440px);padding:18px;border-radius:14px;text-decoration:none;color:#fff;isolation:isolate}
+.pn::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--img) center/cover;transition:transform 6s ease-out}
+.pn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(3,12,8,.55) 62%,rgba(3,12,8,.92))}
+.pn:hover::before,.pn:focus-visible::before{transform:scale(1.08)}
+.pn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pn svg{width:28px;height:28px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.pn b{font-family:Cinzel,serif;font-size:1.35rem;letter-spacing:.03em;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.pn small{color:#dbe9df;font-size:.9rem;line-height:1.35;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.pn .go{color:var(--gold);font-weight:800;font-size:.86rem}
+.pn .chip{position:absolute;top:14px;left:14px;display:inline-flex;align-items:baseline;gap:6px;padding:6px 11px;border-radius:99px;background:rgba(3,12,8,.45);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:.8rem;font-weight:700;color:#e8f3ec}
+.pn .chip em{font-style:normal;font-family:Cinzel,serif;font-weight:800;font-size:1.15rem;color:#fff}
+.doors.more{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.doors.more .door{min-height:0;background:rgba(4,14,10,.35)}
 @media (max-width:1100px){ .doors{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:860px){ .panels{grid-template-columns:repeat(2,minmax(0,1fr))} .pn{height:260px} }
+@media (max-width:480px){ .panels{gap:8px;padding:8px} .pn{height:210px;padding:14px} .pn b{font-size:1.1rem} .pn small{display:none} .doors.more{grid-template-columns:1fr} }
 @media (max-width:860px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr))} .doors{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:480px){ .doors{grid-template-columns:1fr} .door{min-height:0} .clock{display:none} }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important} .reveal{opacity:1;transform:none} canvas#dust{display:none} }
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true"></div>
+<div class="bg" aria-hidden="true"><video id="bgv" muted loop playsinline preload="none" poster="assets/video/mist-poster.webp"></video></div>
 <canvas id="dust" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#f2c94c"/><stop offset="1" stop-color="#b07d1c"/></linearGradient></defs></svg>
 <div class="wrap">
@@ -95,11 +114,13 @@ h2{font-family:Cinzel,serif;font-weight:700;letter-spacing:.14em;text-transform:
   <p class="say reveal" style="animation-delay:.9s" id="say">Gathering today's picture…</p>
 
   <h2 class="reveal" style="animation-delay:1s">Your command</h2>
-  <nav class="doors reveal" style="animation-delay:1.05s" aria-label="Command">
-    <a class="door" href="today"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg><b>Today</b><small>What needs attention, who is out, who has not moved.</small><span class="go">Open →</span></a>
-    <a class="door" href="control"><svg viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><b>Live map</b><small>Every bike by name; tap anyone for their day and stops.</small><span class="go">Open →</span></a>
-    <a class="door" href="stops"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><path d="M12 7v3.5M12 13h.01"/></svg><b>Stops &amp; reasons</b><small>Unscheduled stops with the staff's recorded reasons.</small><span class="go">Open →</span></a>
-    <a class="door" href="classic#reports"><svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><b>Reports</b><small>Km, moving time and start times; print or download.</small><span class="go">Open →</span></a>
+  <nav class="panels reveal" style="animation-delay:1.05s" aria-label="Command">
+    <a class="pn" style="--img:url(assets/wall-fern.webp)" href="today"><span class="chip"><em data-p="attn">—</em>need attention</span><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg><b>Today</b><small>What needs attention, who is out, who has not moved.</small><span class="go">Open →</span></a>
+    <a class="pn" style="--img:url(assets/panel-road.webp)" href="control"><span class="chip"><em data-p="inField">—</em>out right now</span><svg viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><b>Live map</b><small>Every bike by name; tap anyone for their day and stops.</small><span class="go">Open →</span></a>
+    <a class="pn" style="--img:url(assets/wall-leaves.webp)" href="stops"><span class="chip"><em data-p="stops">—</em>stops today</span><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><path d="M12 7v3.5M12 13h.01"/></svg><b>Stops &amp; reasons</b><small>Unscheduled stops with the staff's recorded reasons.</small><span class="go">Open →</span></a>
+    <a class="pn" style="--img:url(assets/wall-serenity.webp)" href="classic#reports"><span class="chip"><em data-p="km">—</em>km today</span><svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg><b>Reports</b><small>Km, moving time and start times; print or download.</small><span class="go">Open →</span></a>
+  </nav>
+  <nav class="doors more reveal" style="animation-delay:1.15s" aria-label="More">
     <a class="door" href="today#people"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9-.2 5 1.8 5.5 4.8"/></svg><b>People</b><small>Every officer and ranger, with a full profile each.</small><span class="go">Open →</span></a>
     <a class="door" href="command" style="border-color:rgba(242,201,76,.7);background:linear-gradient(160deg,rgba(242,201,76,.22),rgba(255,255,255,.03))"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><b>Command Centre screen</b><small>The big-screen view: one tap reveals every nursery and who is there.</small><span class="go">Launch →</span></a>
     <a class="door" href="places"><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7 8.5 4 3 4c0 5 3.5 8 9 8z"/><path d="M12 14c0-4 3-7 8.5-7 0 4-3 7-8.5 7z"/></svg><b>Nurseries</b><small>Every nursery on the map and who is posted where.</small><span class="go">Open →</span></a>
@@ -130,12 +151,23 @@ h2{font-family:Cinzel,serif;font-weight:700;letter-spacing:.14em;text-transform:
     var km = Math.round(moved.reduce(function(t, k){ return t + S[k].km; }, 0));
     var inField = fleet.vehicles.filter(function(v){ return v.state === 'moving' || v.state === 'idle'; }).length;
     var attn = D.alerts(fleet, act).filter(function(a){ return a.lv !== 'info'; }).length + inc.filter(function(x){ return x.status === 'open'; }).length;
-    var vals = {inField:inField, moved:moved.length, km:km, attn:attn};
+    var vals = {inField:inField, moved:moved.length, km:km, attn:attn, stops:inc.length};
+    document.querySelectorAll('[data-p]').forEach(function(el){ setTimeout(function(){ count(el, vals[el.getAttribute('data-p')]); }, 1100); });
     document.querySelectorAll('[data-n]').forEach(function(el){ setTimeout(function(){ count(el, vals[el.getAttribute('data-n')]); }, 900); });
     var total = fleet.vehicles.length;
     $('say').innerHTML = '<b>' + moved.length + ' of ' + total + '</b> bikes have been out today, covering <b>' + km.toLocaleString('en-US') + ' km</b>. ' +
       (attn ? '<b>' + attn + '</b> item' + (attn === 1 ? '' : 's') + ' need' + (attn === 1 ? 's' : '') + ' attention in Today.' : 'Everything is in order, sir.');
   });
+
+  /* moving mist behind the page (a lighter file on phones; still picture when data saving or reduced motion is on) */
+  (function(){
+    var v = $('bgv'), slow = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+    if(slow || !v) return;
+    v.src = 'assets/video/' + (innerWidth > 900 ? 'mist-wide.mp4' : 'mist-phone.mp4');
+    v.addEventListener('playing', function(){ v.classList.add('on'); }, {once:true});
+    var p = v.play(); if(p && p.catch) p.catch(function(){});
+    document.addEventListener('visibilitychange', function(){ if(document.hidden) v.pause(); else v.play().catch(function(){}); });
+  })();
 
   /* gold dust */
   var c = $('dust'), x = c.getContext('2d'), P = [], W, H;

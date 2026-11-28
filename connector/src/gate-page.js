@@ -27,6 +27,7 @@ label{display:block;text-align:left;font-size:.74rem;font-weight:700;letter-spac
 input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.22);color:#fff;font:700 1.25rem Figtree,system-ui,sans-serif;
   letter-spacing:.22em;text-align:center;text-transform:uppercase;outline:none}
 input:focus{border-color:#fcde84;box-shadow:0 0 0 3px rgba(252,222,132,.2)}
+@media (min-width:900px) and (orientation:landscape){ body{background-image:linear-gradient(rgba(4,16,14,.25),rgba(4,16,14,.5)),url(/assets/wide-fern.webp);background-position:center} }
 input::placeholder{color:rgba(255,255,255,.32);letter-spacing:.06em;font-size:.9rem;text-transform:none}
 button{font:inherit;cursor:pointer}
 .go{width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;font-weight:800;font-size:1rem;color:#1c2a10;background:linear-gradient(135deg,#fcde84,#e2b64a)}

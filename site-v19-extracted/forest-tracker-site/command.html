@@ -91,6 +91,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
 /* intro */
 .intro{position:fixed;inset:0;z-index:900;display:grid;place-items:center;text-align:center;padding:1rem;background:radial-gradient(circle at 50% 45%,#0b2a1b,#020b07 70%);transition:opacity 1s}
 .intro.out{opacity:0;pointer-events:none}
+.intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s;z-index:-2}
+.intro video.on{opacity:1}
+.intro::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 60% at 50% 50%,rgba(2,11,7,.82),rgba(2,11,7,.45) 70%,rgba(2,11,7,.7))}
+.intro{isolation:isolate}
 .intro h1{font-family:Cinzel,serif;font-size:clamp(2rem,7vw,4.6rem);margin:.2em 0;letter-spacing:.08em;background:linear-gradient(90deg,#fff6d6,#f2c94c,#fff6d6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .intro p{color:var(--muted);letter-spacing:.3em;text-transform:uppercase;font-weight:700;font-size:.85rem}
 .go{margin-top:1.8rem;width:9.5rem;height:9.5rem;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle,rgba(242,201,76,.25),rgba(242,201,76,.05));color:var(--gold);cursor:pointer;
@@ -186,6 +190,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
 <div class="ctrl"><button type="button" id="voiceBtn" aria-pressed="true">🔊 Voice on</button><button type="button" id="dayBtn">▶ Day in 30 s</button><button type="button" id="replay">↻ Replay intro</button><button type="button" id="fs">⛶ Full screen</button><a href="chief">Exit</a></div>
 
 <div class="intro" id="intro">
+  <video id="introV" muted loop playsinline preload="auto" poster="assets/video/wall-poster.webp"></video>
   <div>
     <p>Punjab Forest Department</p>
     <h1 id="hi">Good morning, sir</h1>
@@ -457,7 +462,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
   var steps = ['Linking to the tracking network…', 'Reading every bike…', 'Mapping the nurseries…', 'Ready.'], si = 0;
   var bootT = setInterval(function(){ $('boot').textContent = steps[Math.min(si++, steps.length - 1)]; }, 700);
   D.loadStaff().then(load).then(function(){ clearInterval(bootT); $('boot').textContent = 'Ready. Tap BEGIN.'; });
-  $('goBtn').onclick = function(){ $('intro').classList.add('out'); try{ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function(){}); }catch(e){} reveal(); };
+  (function(){ var v = $('introV'); if(reduce || (navigator.connection && navigator.connection.saveData)) return;
+    v.src = 'assets/video/' + (innerWidth > 900 ? 'wall-1080.mp4' : 'wall-phone.mp4');
+    v.addEventListener('playing', function(){ v.classList.add('on'); }, {once:true}); var p = v.play(); if(p && p.catch) p.catch(function(){}); })();
+  $('goBtn').onclick = function(){ setTimeout(function(){ $('introV').pause(); }, 1200); $('intro').classList.add('out'); try{ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function(){}); }catch(e){} reveal(); };
   $('replay').onclick = reveal;
   $('fs').onclick = function(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function(){}); };
   if(new URLSearchParams(location.search).get('auto') === '1') setTimeout(function(){ $('goBtn').click(); }, 2500);   // for a wall screen: starts by itself
