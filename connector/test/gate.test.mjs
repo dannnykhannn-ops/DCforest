@@ -97,3 +97,24 @@ test('if the secrets are missing the gate stays shut', async () => {
   assert.equal((await call(env, '/')).status, 401);
   assert.equal((await call(env, '/api/gate/admin', { method: 'POST', body: { pin: '' } })).status, 503);
 });
+
+test('the preview link opens only the Command Chief page and the Command Centre, read-only', async () => {
+  const { memoryKV } = await import('../scripts/env.mjs');
+  const worker = (await import('../src/worker.js')).default;
+  const env = { LIVE: memoryKV(), SESSION_SECRET: 's'.repeat(40), ADMIN_PIN: '9999', ASSETS: { fetch: async (r) => new Response('<html><head></head><body>' + new URL(r.url).pathname + '</body></html>', { headers: { 'Content-Type': 'text/html' } }) } };
+  const go = (p, cookie, init = {}) => worker.fetch(new Request('https://x.test' + p, { ...init, headers: { ...(cookie ? { Cookie: cookie } : {}), ...(init.headers || {}) } }), env, { waitUntil() {} });
+  assert.equal((await go('/preview/wrong-secret-1234567890')).status, 401);
+  assert.equal((await go('/chief')).status, 401);
+  // the real secret is not in the repository; sign a preview session the same way the link does
+  const gate = await import('../src/gate.js');
+  if (!gate.PREVIEW_HASH || Date.now() >= gate.PREVIEW_UNTIL) return;   // after the preview ends there is nothing to test
+  const r = await go('/preview/' + (process.env.PREVIEW_SECRET || 'x'.repeat(24)) + '?to=command');
+  if (!process.env.PREVIEW_SECRET) return;   // the secret is not in the repository: only the refusals above are checked
+  assert.equal(r.status, 302);
+  const cookie = r.headers.get('Set-Cookie').split(';')[0];
+  assert.equal(r.headers.get('Location'), '/command');
+  assert.equal((await go('/command', cookie)).status, 200);
+  assert.equal((await go('/chief', cookie)).status, 200);
+  for (const p of ['/today', '/places', '/control', '/summary', '/api/report.json']) assert.notEqual((await go(p, cookie)).status, 200, p);
+  assert.equal((await go('/api/field/places', cookie, { method: 'POST', body: '{}' })).status, 403);
+});

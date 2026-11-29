@@ -16,6 +16,10 @@ const PASS_TTL_MS = 7 * 86400000;         // an unused pass expires after 7 days
 const ADMIN_HOURS = 12;
 const REVIEWER_DAYS = 30;
 const STAFF_DAYS = 180;
+/* Temporary no-PIN preview of the Command Chief page and the Command Centre, for approval.
+   Only the SHA-256 of the link's secret is kept here; it stops working at PREVIEW_UNTIL. Set PREVIEW_HASH = '' to end it early. */
+export const PREVIEW_HASH = '8c5f3d9cc954c2ac320d28270c732ddf9f0f035795b602fa9832e3cd0ea054e4';
+export const PREVIEW_UNTIL = Date.parse('2026-12-06T18:59:00Z');   // 6 Dec 2026, 11:59 pm Pakistan time
 const CHIEF_DAYS = 30;                    // the DCF's device stays signed in this long
 export const CHIEF_NAME = 'Majid Shamrez';                   // a staff phone stays linked this long (until the owner cancels it)                 // a used reviewer pass keeps that device signed in this long
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no I, L, O, 0, 1: easy to read out
@@ -70,6 +74,7 @@ async function readSession(request, env, cfg) {
     const s = JSON.parse(unb64u(body));
     if (s.g !== cfg.gen || !(s.e > Date.now())) return null;
     if (s.r === 'guest' || s.r === 'admin') return s;
+    if (s.r === 'preview') return PREVIEW_HASH && Date.now() < PREVIEW_UNTIL ? s : null;
     // A reviewer session ends as soon as the owner cancels that reviewer's pass.
     if (s.r === 'chief') return cfg.chief && s.k === cfg.chief.k ? s : null;   // a new chief PIN signs the old devices out
     if (s.r === 'reviewer') { const rv = cfg.reviewers.find((x) => x.id === s.i); return rv ? { ...s, name: rv.name } : null; }
@@ -134,9 +139,20 @@ export async function viewer(request, env) {
   if (s && s.r === 'admin') return { role: 'owner', id: 'owner', name: 'Owner' };
   if (s && s.r === 'reviewer') return { role: 'reviewer', id: s.i, name: s.name };
   if (s && s.r === 'chief') return { role: 'chief', id: 'chief', name: CHIEF_NAME };
+  if (s && s.r === 'preview') return { role: 'preview', id: 'preview', name: 'Preview' };
   return null;
 }
-export async function canView(request, env) { return !!(await viewer(request, env)); }
+/** /preview/<secret>?to=chief|command: a view-only session for those two screens, until PREVIEW_UNTIL. */
+export async function previewLink(request, env, url) {
+  const m = /^\/preview\/([A-Za-z0-9_-]{16,64})$/.exec(url.pathname);
+  if (!m || !PREVIEW_HASH || Date.now() >= PREVIEW_UNTIL || !configured(env)) return page(401);
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(m[1])))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  if (!same(h, PREVIEW_HASH)) return page(401);
+  const cfg = await loadCfg(env), to = url.searchParams.get('to') === 'command' ? '/command' : '/chief';
+  const cookie = await makeCookie(env, 'preview', cfg.gen, Math.max(1, Math.floor((PREVIEW_UNTIL - Date.now()) / 60000)));
+  return new Response(null, { status: 302, headers: { Location: to, 'Set-Cookie': cookie, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+}
+export async function canView(request, env) { const v = await viewer(request, env); return !!v && v.role !== 'preview'; }   // the preview link sees only its two screens
 /** A staff member's phone: { id, reg, name } or null. */
 export async function staffOf(request, env) {
   const s = await readSession(request, env, await loadCfg(env));

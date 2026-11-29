@@ -234,6 +234,14 @@ async function serveStaff(env, url) {
   return new Response(JSON.stringify({ org: d.org, date: d.date, sections: d.sections, fleet: d.fleet || [] }), { headers: noStore });
 }
 
+/* What the temporary preview link may open: the two screens and the read-only data they show. */
+function previewMay(request, url) {
+  if (request.method !== 'GET') return false;
+  return /^\/(chief|command)(\.html)?\/?$/.test(url.pathname)
+    || /^\/api\/(fleet|trail|activity|place|staff|notes)\.json$/.test(url.pathname)
+    || /^\/api\/field\/(setup|incidents)$/.test(url.pathname)
+    || /^\/owner-lib\.js$/.test(url.pathname) || url.pathname.startsWith('/staff/');
+}
 const OWNER_PAGES = /^\/(control|dashboard|today|person|places|stops|chief|command|summary|ask)(\.html)?\/?$/;
 const OWNER_APIS = /^\/api\/field\/|^\/api\/(fleet|trail|activity|report|place|notes|staff)\.json$|^\/(owner-tools|notes|owner-lib|reports-lib)\.js$|^\/staff\//;   // staff/: staff photos, shown only on owner pages
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -279,6 +287,7 @@ export default {
     const gateResponse = await gate.route(request, env, url);
     if (gateResponse) return gateResponse;
 
+    if (url.pathname.startsWith('/preview/')) return gate.previewLink(request, env, url);
     // Staff phones: their own page and API, nothing else of the owner area.
     if (url.pathname === '/staff' || url.pathname === '/staff.html' || url.pathname.startsWith('/api/me/')) {
       const me = await gate.staffOf(request, env);
@@ -288,16 +297,18 @@ export default {
     }
     if (url.pathname === '/api/push/what') {
       const [who, me] = await Promise.all([gate.viewer(request, env), gate.staffOf(request, env)]);
-      return field.pushWhat(env, !!who, me);
+      return field.pushWhat(env, !!who && who.role !== 'preview', me);
     }
 
     // Control Room: owner session required, even when the main site is open to everyone.
     if (OWNER_PAGES.test(url.pathname) || OWNER_APIS.test(url.pathname)) {
-      if (!(await gate.canView(request, env))) {
+      const who = await gate.viewer(request, env);
+      if (!who || (who.role === 'preview' && !previewMay(request, url))) {
         return OWNER_APIS.test(url.pathname)
           ? new Response(JSON.stringify({ error: 'owner-only' }), { status: 403, headers: noStore })
           : gate.ownerPage();
       }
+      if (who.role === 'preview' && url.pathname === '/api/notes.json') return new Response(JSON.stringify({ me: { role: 'preview' }, notes: [] }), { headers: noStore });
       if (url.pathname === '/api/notes.json') return serveNotes(request, env, await gate.viewer(request, env));
       if (url.pathname.startsWith('/api/field/')) return field.ownerApi(request, env, url, await gate.viewer(request, env));
       if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 });
@@ -320,7 +331,7 @@ export default {
       const name = OWNER_PAGES.exec(url.pathname)[1], theme = gate.themeFor(request);
       // On the classic design the owner's dashboard is the classic page itself, with the owner tools added.
       if (name === 'dashboard' && theme === 'classic') return new Response(null, { status: 302, headers: { Location: '/', 'Cache-Control': 'no-store' } });
-      return withScripts(await themed(await ownerPage(env, url, name), theme), ['notes.js']);
+      return who.role === 'preview' ? themed(await ownerPage(env, url, name), theme) : withScripts(await themed(await ownerPage(env, url, name), theme), ['notes.js']);
     }
     if (!gate.isPublic(url.pathname)) {
       const denied = await gate.guard(request, env, url.pathname);
