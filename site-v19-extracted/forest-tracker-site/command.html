@@ -665,15 +665,24 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
       D.get('api/trail.json?date=' + day).catch(function(){ return null; }), D.get('api/activity.json?date=' + day).catch(function(){ return null; }),
       D.get('api/field/incidents?from=' + day).catch(function(){ return null; })]).then(function(r){
       fleet = r[0] && r[0].available ? r[0] : null; if(r[1]){ places = r[1].places; assign = r[1].assign; } trail = r[2]; act = r[3]; inc = (r[4] && r[4].incidents) || [];
-      compute(); if(!running && $('intro') && !$('intro').classList.contains('out')) setTimeout(preloadAll, 600); drawBikes(); if(!running){ drawNurseries(); drawStats(); } drawNow(); drawTicker(); $('tN').textContent = P.filter(function(p){ return p.present; }).length + '/' + P.length;
+      compute(); if(!running && $('intro') && !$('intro').classList.contains('out')) filmReady.then(function(){ setTimeout(preloadAll, 300); }); drawBikes(); if(!running){ drawNurseries(); drawStats(); } drawNow(); drawTicker(); $('tN').textContent = P.filter(function(p){ return p.present; }).length + '/' + P.length;
     });
   }
   var steps = ['Linking to the tracking network…', 'Reading every bike…', 'Mapping the nurseries…', 'Ready.'], si = 0;
   var bootT = setInterval(function(){ $('boot').textContent = steps[Math.min(si++, steps.length - 1)]; }, 700);
   D.loadStaff().then(load).then(function(){ clearInterval(bootT); $('boot').textContent = 'Ready. Tap BEGIN.'; });
-  (function(){ var v = $('introV'); if(reduce || slowNet) return;
-    var nm = innerWidth > 900 && innerWidth >= innerHeight ? 'wall-1080' : 'storm-phone'; v.poster = 'assets/video/' + (nm === 'wall-1080' ? 'wall-poster' : nm) + '.webp'; v.src = 'assets/video/' + nm + '.mp4';
-    v.addEventListener('playing', function(){ v.classList.add('on'); }, {once:true}); var p = v.play(); if(p && p.catch) p.catch(function(){}); })();
+  /* the welcome film: its still picture shows at once; the film itself always plays (a lighter file on a slow line or a phone).
+     The maps start preparing once the film is playing (or after 6 s at most), so the two never fight over the connection. */
+  var filmReady = new Promise(function(res){
+    var v = $('introV'), wide = innerWidth > 900 && innerWidth >= innerHeight;
+    var nm = wide ? (slowNet ? 'wall-phone' : 'wall-1080') : 'storm-phone', still = 'assets/video/' + (wide ? 'wall-poster' : 'storm-phone') + '.webp';
+    $('intro').style.backgroundImage = 'linear-gradient(rgba(2,11,7,.25),rgba(2,11,7,.25)),url(' + still + ')'; $('intro').style.backgroundSize = 'cover'; $('intro').style.backgroundPosition = 'center';
+    setTimeout(res, 6000);
+    if(reduce){ res(); return; }
+    v.poster = still; v.src = 'assets/video/' + nm + '.mp4';
+    v.addEventListener('playing', function(){ v.classList.add('on'); setTimeout(res, 1500); }, {once:true});
+    var p = v.play(); if(p && p.catch) p.catch(function(){ res(); });
+  });
   $('goBtn').onclick = function(){ setTimeout(function(){ $('introV').pause(); }, 1200); $('intro').classList.add('out'); try{ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function(){}); }catch(e){} reveal(); };
   $('replay').onclick = reveal;
   $('fs').onclick = function(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function(){}); };
