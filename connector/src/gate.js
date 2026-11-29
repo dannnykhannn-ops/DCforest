@@ -18,7 +18,7 @@ const REVIEWER_DAYS = 30;
 const STAFF_DAYS = 180;
 /* Temporary no-PIN preview of the Command Chief page and the Command Centre, for approval.
    Only the SHA-256 of the link's secret is kept here; it stops working at PREVIEW_UNTIL. Set PREVIEW_HASH = '' to end it early. */
-export const PREVIEW_HASH = '8c5f3d9cc954c2ac320d28270c732ddf9f0f035795b602fa9832e3cd0ea054e4';
+export const PREVIEW_HASH = '98e33a04998d7375778890fa7b4c83016026aa8e7c9e16fa90b22edbe5e36335';
 export const PREVIEW_UNTIL = Date.parse('2026-12-06T18:59:00Z');   // 6 Dec 2026, 11:59 pm Pakistan time
 const CHIEF_DAYS = 30;                    // the DCF's device stays signed in this long
 export const CHIEF_NAME = 'Majid Shamrez';                   // a staff phone stays linked this long (until the owner cancels it)                 // a used reviewer pass keeps that device signed in this long
