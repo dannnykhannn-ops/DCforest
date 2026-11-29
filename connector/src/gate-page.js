@@ -140,6 +140,7 @@ a.mini{text-decoration:none;display:inline-block}
     <h2 style="margin-bottom:10px">Developer mode</h2>
     <a class="go cr tint pic" style="--pic:url(/assets/btn/cypress-road.webp)" href="today">Open Today<small>What needs you, who is out, search anyone</small></a>
     <a class="go cr pic" style="--pic:url(/assets/btn/arch.webp)" href="./">Open my page<small>Your page with the owner tools: alerts, activity log, reports</small></a>
+    <a class="go cr goldt pic" style="--pic:url(/assets/btn/hill-tree.webp)" href="chief">&#9819; Majid Shamrez's page<small>What he sees: the DCF Command Centre welcome and his command</small></a>
     <a class="go cr goldt pic" style="--pic:url(/assets/btn/golden-tree.webp)" href="command">Command Centre screen<small>Big-screen reveal of every nursery (add ?auto=1 for a wall screen)</small></a>
     <a class="go cr pic" style="--pic:url(/assets/btn/wheat.webp)" href="summary">Daily summary<small>6 pm report, arrivals at nurseries, stops and reasons; save as PDF</small></a>
     <a class="go cr pic" style="--pic:url(/assets/btn/jungle-desk.webp)" href="ask">Ask a question<small>"Who was late this week?" "Where is Rizwan?"</small></a>
@@ -290,7 +291,7 @@ a.mini{text-decoration:none;display:inline-block}
   });
   $('bCoff').onclick = function(){ if(confirm('Remove Majid\u2019s crown access?')) act('chief-off', {}); };
   /* crown: the DCF's own entry */
-  $('crown').addEventListener('click', function(){ show($('vChief').hidden ? 'vChief' : 'vEnter'); if(!$('vChief').hidden) $('cpin').focus(); });
+  $('crown').addEventListener('click', function(){ if(isAdmin || isReviewer){ location.href = '/chief'; return; } show($('vChief').hidden ? 'vChief' : 'vEnter'); if(!$('vChief').hidden) $('cpin').focus(); });
   $('fChief').addEventListener('submit', function(e){
     e.preventDefault(); var b = this.querySelector('button'); b.disabled = true; $('mChief').textContent = '';
     post('chief', {pin: $('cpin').value}).then(function(j){
@@ -324,10 +325,10 @@ a.mini{text-decoration:none;display:inline-block}
 
   /* already signed in as owner or reviewer? go straight to the panel */
   fetch('/api/gate/state', {credentials:'same-origin'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(s){
-    if(s && s.passes){ isAdmin = true; draw(s); if(location.pathname === '/gate') show('vAdmin'); }
+    if(s && s.passes){ isAdmin = true; draw(s); if(location.hash === '#crown'){ location.replace('/chief'); return; } if(location.pathname === '/gate') show('vAdmin'); }
     else if(s && s.staff){ location.replace('/staff'); }
     else if(s && s.chief){ if(location.pathname === '/gate') location.replace('/chief'); }
-    else if(s && s.reviewer){ isReviewer = true; drawReviewer(s); if(location.pathname === '/gate') show('vReviewer'); }
+    else if(s && s.reviewer){ isReviewer = true; drawReviewer(s); if(location.hash === '#crown'){ location.replace('/chief'); return; } if(location.pathname === '/gate') show('vReviewer'); }
   }).catch(function(){});
 })();
 </script>
