@@ -110,9 +110,9 @@ test('the preview link opens only the Command Chief page and the Command Centre,
   if (!gate.PREVIEW_HASH || Date.now() >= gate.PREVIEW_UNTIL) return;   // after the preview ends there is nothing to test
   const r = await go('/preview/' + (process.env.PREVIEW_SECRET || 'x'.repeat(24)) + '?to=command');
   if (!process.env.PREVIEW_SECRET) return;   // the secret is not in the repository: only the refusals above are checked
-  assert.equal(r.status, 302);
+  assert.equal(r.status, 200);
   const cookie = r.headers.get('Set-Cookie').split(';')[0];
-  assert.equal(r.headers.get('Location'), '/command');
+  assert.match(await r.text(), /location.replace("/command")/);
   assert.equal((await go('/command', cookie)).status, 200);
   assert.equal((await go('/chief', cookie)).status, 200);
   for (const p of ['/today', '/places', '/control', '/summary', '/api/report.json']) assert.notEqual((await go(p, cookie)).status, 200, p);

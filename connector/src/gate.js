@@ -150,7 +150,12 @@ export async function previewLink(request, env, url) {
   if (!same(h, PREVIEW_HASH)) return page(401);
   const cfg = await loadCfg(env), to = url.searchParams.get('to') === 'command' ? '/command' : '/chief';
   const cookie = await makeCookie(env, 'preview', cfg.gen, Math.max(1, Math.floor((PREVIEW_UNTIL - Date.now()) / 60000)));
-  return new Response(null, { status: 302, headers: { Location: to, 'Set-Cookie': cookie, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+  // A normal page that moves on by itself (not a redirect): an older copy of the site's service worker
+  // on the device cannot hand a redirect to the browser, but it passes this through.
+  const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">' +
+    '<meta http-equiv="refresh" content="0;url=' + to + '"><title>DC Forest</title><body style="background:#04140c;color:#f2c94c;font:600 16px system-ui;display:grid;place-items:center;height:100vh;margin:0">' +
+    '<a href="' + to + '" style="color:#f2c94c">Opening…</a><script>location.replace(' + JSON.stringify(to) + ')</script>';
+  return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Set-Cookie': cookie, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' } });
 }
 export async function canView(request, env) { const v = await viewer(request, env); return !!v && v.role !== 'preview'; }   // the preview link sees only its two screens
 /** A staff member's phone: { id, reg, name } or null. */
