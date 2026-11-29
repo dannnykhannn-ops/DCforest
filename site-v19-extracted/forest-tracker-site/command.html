@@ -116,6 +116,16 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
 .ctrl{position:fixed;z-index:600;right:1.6rem;bottom:4.1rem;display:flex;gap:.5rem}
 .ctrl a,.ctrl button{pointer-events:auto;padding:.5rem .75rem;border-radius:.6rem;border:1px solid var(--line);background:var(--glass);color:var(--muted);font:700 .8rem Figtree,sans-serif;cursor:pointer;text-decoration:none}
 .tabs{display:none}
+.tour{position:fixed;z-index:610;left:50%;bottom:4.2rem;transform:translate(-50%,12px);display:flex;align-items:center;gap:.4rem;padding:.4rem;border-radius:999px;
+  background:rgba(2,12,8,.88);border:1px solid rgba(242,201,76,.55);box-shadow:0 0 28px rgba(242,201,76,.18);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+.tour.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.tour button{white-space:nowrap;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#e8f3ec;font:800 .95rem Figtree,sans-serif;padding:.6rem 1rem;border-radius:999px;cursor:pointer;min-height:44px}
+.tour button:hover{border-color:var(--gold)}
+.tour button.gold{background:linear-gradient(135deg,#fcde84,#e2b64a);color:#1c2a10;border-color:transparent;padding:.6rem 1.3rem}
+.tour #tAuto[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(56,225,198,.35)}
+.tour #tAuto[aria-pressed="false"]{opacity:.75}
+.tour #tPos{font-family:"JetBrains Mono",monospace;color:var(--gold);font-weight:700;min-width:4.2rem;text-align:center}
+body.touring .spot{bottom:8.6rem}
 /* mission briefing: side screens that open when the map locks onto a nursery */
 .bp{position:fixed;z-index:560;top:5.8rem;width:23rem;max-height:calc(100vh - 11rem);overflow:hidden;padding:1rem 1.15rem 1.1rem;font-family:"JetBrains Mono",monospace;color:#d7f5e8;
   background:linear-gradient(160deg,rgba(6,34,24,.92),rgba(2,12,8,.94));border:1px solid rgba(56,225,198,.6);
@@ -198,6 +208,8 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
   .ctrl{top:3.6rem;bottom:auto;right:.7rem;display:none}
   body.sheet .spot{opacity:0!important}
   .lapse{top:9.6rem}.lapse b{font-size:2.4rem}
+  .tour{bottom:calc(6.8rem + env(safe-area-inset-bottom));gap:.25rem;padding:.3rem}.tour button{padding:.5rem .7rem;font-size:.85rem}.tour button.gold{padding:.5rem .9rem}.tour #tPos{min-width:3rem;font-size:.8rem}
+  .bp.r{bottom:calc(10.6rem + env(safe-area-inset-bottom))!important}
   .bp{width:calc(100vw - 1.4rem);left:.7rem!important;right:auto!important;padding:.8rem .9rem}
   .bp.l{top:9.2rem;max-height:30vh}.bp .opt{display:none}.bp .pr:nth-of-type(n+4){display:none}.bp.r{top:auto;bottom:calc(6.9rem + env(safe-area-inset-bottom));max-height:26vh}
   .bp h3{font-size:1.15rem;margin:.3rem 0 .4rem}.kv{grid-template-columns:6rem 1fr;font-size:.74rem;padding:.25rem 0}
@@ -240,6 +252,7 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
 <div class="bp l" id="bpL" aria-live="polite"></div><div class="bp r" id="bpR"></div><div class="ret" id="ret"><i></i><i></i><i></i><b></b><s></s><s></s></div>
 <div class="hud ticker"><span class="lb">LIVE</span><div class="run" id="run"></div></div>
 <div class="tabs" id="tabs"><button type="button" class="on" data-t="">Map</button><button type="button" data-t="nurs">Nurseries<b id="tN">–</b></button><button type="button" data-t="now">Idle<b id="tI">–</b></button><button type="button" data-t="day">▶ Day</button></div>
+<div class="tour" id="tour" role="group" aria-label="Tour controls"><button type="button" id="tAuto" aria-pressed="true">⏵ Auto</button><button type="button" id="tBack" aria-label="Previous nursery">‹ Back</button><span id="tPos">—</span><button type="button" id="tNext" class="gold">Next ›</button><button type="button" id="tExit">✕ Exit</button></div>
 <div class="ctrl"><button type="button" id="dayBtn">▶ Day in 30 s</button><button type="button" id="replay">↻ Replay intro</button><button type="button" id="fs">⛶ Full screen</button><a href="chief">Exit</a></div>
 
 <div class="intro" id="intro">
@@ -443,28 +456,63 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
   /* the morning reveal */
   var running = false, idleT = null, lastTouch = 0;
   ['pointerdown','wheel'].forEach(function(ev){ addEventListener(ev, function(){ lastTouch = Date.now(); }, {passive:true}); });
+  /* tour controls: Auto (moves on by itself), Next / Back (switch to manual and step), Exit (leave the tour) */
+  var tour = {mode:'auto', skip:0, back:0, exit:false, wake:null, t:null};
+  function tourWait(ms){
+    return new Promise(function(r){
+      if(tour.exit || tour.skip || tour.back) return r();
+      tour.wake = r; if(tour.mode === 'auto') tour.t = setTimeout(r, reduce ? Math.min(ms, 300) : ms);
+    }).then(function(){ clearTimeout(tour.t); tour.wake = null; });
+  }
+  function poke(){ if(tour.wake) tour.wake(); }
+  function tourBar(on, pos){
+    $('tour').classList.toggle('on', !!on); document.body.classList.toggle('touring', !!on);
+    $('tAuto').setAttribute('aria-pressed', tour.mode === 'auto'); $('tAuto').title = tour.mode === 'auto' ? 'Moving on by itself' : 'Tap to move on by itself again';
+    if(pos != null) $('tPos').textContent = pos;
+  }
+  $('tNext').onclick = function(){ tour.mode = 'manual'; tour.skip++; tourBar(true); poke(); };
+  $('tBack').onclick = function(){ tour.mode = 'manual'; tour.back++; tourBar(true); poke(); };
+  $('tAuto').onclick = function(){ if(tour.mode === 'auto') return; tour.mode = 'auto'; tourBar(true); if(tour.wake){ var w = tour.wake; tour.t = setTimeout(w, 2500); } };
+  $('tExit').onclick = function(){ tour.exit = true; tourBar(true); poke(); };
+  addEventListener('keydown', function(e){ if(!$('tour').classList.contains('on')) return;
+    if(e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('tNext').click(); } else if(e.key === 'ArrowLeft') $('tBack').click(); else if(e.key === 'Escape') $('tExit').click(); });
+
   async function reveal(){
     if(running) return; running = true; clearInterval(idleT); unspot();
+    tour.mode = 'auto'; tour.skip = tour.back = 0; tour.exit = false; tourBar(true, 'Punjab');
     document.querySelectorAll('.hud.left,.hud.nurs').forEach(function(e){ e.style.opacity = 0; });
     map.setView([30.4, 70.5], 5);
     await wait(500);
     spot('INITIALISING', 'Punjab', 'Bringing the division into view');
-    await fly(allBounds().getCenter(), 7.5, 3.2);
-    await fitAll(2);
-    unspot(); drawNurseries(); await wait(600);
-    for(var i = 0; i < P.length; i++){
+    if(!tour.exit) await fly(allBounds().getCenter(), 7.5, 3.2);
+    if(!tour.exit) await fitAll(2);
+    unspot(); drawNurseries(); if(!tour.exit) await wait(600);
+    tour.skip = tour.back = 0;
+    var i = 0;
+    while(i < P.length && !tour.exit){
       var p = P[i]; document.querySelectorAll('.nc').forEach(function(e){ e.classList.remove('on'); }); var c = $('nc' + i); if(c) c.classList.add('on');
-      await fly([p.lat, p.lon], 14, 2.2);
+      tourBar(true, (i + 1) + ' / ' + P.length);
+      await fly([p.lat, p.lon], 14, tour.mode === 'auto' ? 2.2 : 1.6);
+      if(tour.exit) break;
       brief(p, 'TARGET ' + (i + 1) + ' OF ' + P.length);
-      await wait(4800); unbrief(); await wait(450);
+      await tourWait(4800);
+      var back = tour.back > 0; tour.skip = 0; tour.back = 0;
+      unbrief(); if(!tour.exit) await wait(350);
+      i = back ? Math.max(0, i - 1) : i + 1;
     }
+    unbrief(true);
     document.querySelectorAll('.nc').forEach(function(e){ e.classList.remove('on'); });
-    await fitAll(2.4);
+    var exited = tour.exit;
+    if(!exited) tourBar(true, 'Summary');
+    await fitAll(exited ? 1.2 : 2.4);
     document.querySelectorAll('.hud.left,.hud.nurs').forEach(function(e){ e.style.transition = 'opacity 1s'; e.style.opacity = 1; });
     var s = drawStats();
-    spot('DIVISION SUMMARY', s.moved + ' of ' + s.total + ' in the field today', '<b>' + s.staffed + ' of ' + P.length + ' nurseries staffed</b> · ' + s.km.toLocaleString('en-US') + ' km covered · ' + (s.attn ? s.attn + ' need attention' : 'all in order'));
-    await wait(6000); unspot();
-    running = false; idle();
+    if(!exited){
+      spot('DIVISION SUMMARY', s.moved + ' of ' + s.total + ' in the field today', '<b>' + s.staffed + ' of ' + P.length + ' nurseries staffed</b> · ' + s.km.toLocaleString('en-US') + ' km covered · ' + (s.attn ? s.attn + ' need attention' : 'all in order'));
+      await tourWait(6000); unspot();
+    }
+    tourBar(false); running = false;
+    if(!exited && tour.mode === 'auto') idle();   // after Exit or a manual tour, the screen stays where the viewer left it
   }
   /* after the reveal: every 25 s, spotlight one nursery and come back */
   function idle(){
