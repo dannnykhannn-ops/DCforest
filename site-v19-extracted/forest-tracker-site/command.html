@@ -252,8 +252,8 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
 <div class="bp l" id="bpL" aria-live="polite"></div><div class="bp r" id="bpR"></div><div class="ret" id="ret"><i></i><i></i><i></i><b></b><s></s><s></s></div>
 <div class="hud ticker"><span class="lb">LIVE</span><div class="run" id="run"></div></div>
 <div class="tabs" id="tabs"><button type="button" class="on" data-t="">Map</button><button type="button" data-t="nurs">Nurseries<b id="tN">–</b></button><button type="button" data-t="now">Idle<b id="tI">–</b></button><button type="button" data-t="day">▶ Day</button></div>
-<div class="tour" id="tour" role="group" aria-label="Tour controls"><button type="button" id="tAuto" aria-pressed="true">⏵ Auto</button><button type="button" id="tBack" aria-label="Previous nursery">‹ Back</button><span id="tPos">—</span><button type="button" id="tNext" class="gold">Next ›</button><button type="button" id="tExit">✕ Exit</button></div>
-<div class="ctrl"><button type="button" id="dayBtn">▶ Day in 30 s</button><button type="button" id="replay">↻ Replay intro</button><button type="button" id="fs">⛶ Full screen</button><a href="chief">Exit</a></div>
+<div class="tour" id="tour" role="group" aria-label="Tour controls"><button type="button" id="tAuto" aria-pressed="true">⏵ Auto</button><button type="button" id="tBack" aria-label="Previous nursery">‹ Back</button><span id="tPos">—</span><button type="button" id="tNext" class="gold">Next ›</button><button type="button" id="tExit">✕ Exit</button><button type="button" class="sndBtn" aria-label="Sound">🔊</button></div>
+<div class="ctrl"><button type="button" class="sndBtn" aria-label="Sound">🔊</button><button type="button" id="dayBtn">▶ Day in 30 s</button><button type="button" id="replay">↻ Replay intro</button><button type="button" id="fs">⛶ Full screen</button><a href="chief">Exit</a></div>
 
 <div class="intro" id="intro">
   <video id="introV" muted loop playsinline preload="auto" poster="assets/video/wall-poster.webp"></video>
@@ -403,6 +403,35 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
   function placeRet(){ if(!briefLL) return; var pt = map.latLngToContainerPoint(briefLL); $('ret').style.left = pt.x + 'px'; $('ret').style.top = pt.y + 'px'; }
   map.on('move zoom', placeRet);
   function typeIn(el, txt, ms){ var i = 0; el.textContent = ''; var t = setInterval(function(){ el.textContent = txt.slice(0, ++i); if(i >= txt.length) clearInterval(t); }, ms || 18); briefT.push(t); }
+  /* ---- briefing sounds: made in the browser (no files); start after the first tap, as browsers require ---- */
+  var SFX = (function(){
+    var ac = null, on = true; try{ on = localStorage.getItem('cc-sound') !== 'off'; }catch(e){}
+    function ctx(){ if(!ac){ var A = window.AudioContext || window.webkitAudioContext; if(!A) return null; ac = new A(); } if(ac.state === 'suspended') ac.resume(); return ac; }
+    function tone(type, f0, f1, t0, dur, vol){ var a = ac, o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+      o.type = type; o.frequency.setValueAtTime(f0, t); if(f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02); }
+    function noise(t0, dur, vol, from, to){ var a = ac, n = a.createBufferSource(), b = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate), d = b.getChannelData(0);
+      for(var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      var f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + t0; f.type = 'bandpass'; f.Q.value = 2.5;
+      f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      n.buffer = b; n.connect(f).connect(g).connect(a.destination); n.start(t); }
+    function go(fn){ if(!on || reduce) return; if(!ctx()) return; try{ fn(); }catch(e){} }
+    return {
+      unlock: function(){ if(on) ctx(); },
+      lock: function(){ go(function(){ tone('sine', 140, 60, 0, .35, .25); tone('sine', 880, 0, .02, .09, .12); tone('sine', 1320, 0, .13, .12, .12); }); },      // target locked
+      open: function(){ go(function(){ noise(0, .45, .18, 400, 3500); [660, 990, 1320, 1760].forEach(function(f, i){ tone('square', f, 0, .05 + i * .045, .05, .035); }); }); },   // side screen flicks open
+      tick: function(){ go(function(){ tone('square', 2400 + Math.random() * 600, 0, 0, .025, .025); }); },   // a line of data comes in
+      close: function(){ go(function(){ noise(0, .3, .1, 3000, 300); tone('sine', 900, 300, 0, .2, .05); }); },
+      toggle: function(){ on = !on; try{ localStorage.setItem('cc-sound', on ? 'on' : 'off'); }catch(e){} if(on) ctx(); return on; },
+      isOn: function(){ return on; }
+    };
+  })();
+  function soundBtns(){ document.querySelectorAll('.sndBtn').forEach(function(b){ b.textContent = SFX.isOn() ? '🔊' : '🔇'; b.title = SFX.isOn() ? 'Sound on: tap to mute' : 'Sound off: tap to turn on'; b.setAttribute('aria-pressed', SFX.isOn()); }); }
+  document.addEventListener('click', function(e){ var b = e.target.closest('.sndBtn'); if(b){ SFX.toggle(); soundBtns(); } else SFX.unlock(); });
+  soundBtns();
+
   function brief(p, kicker){
     unbrief(true); document.body.classList.add('briefing');
     var V = {}; (fleet ? fleet.vehicles : []).forEach(function(v){ V[v.reg] = v; });
@@ -425,12 +454,14 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
     }).join('') : '<div class="kv in"><span>NONE</span><b>No one assigned here yet</b></div>');
     briefLL = [p.lat, p.lon]; placeRet();
     L.classList.add('on'); $('ret').classList.add('on');
-    briefT.push(setTimeout(function(){ R.classList.add('on'); }, 260));
+    SFX.lock(); briefT.push(setTimeout(SFX.open, 120));
+    briefT.push(setTimeout(function(){ R.classList.add('on'); SFX.open(); }, 260));
     briefT.push(setTimeout(function(){ typeIn(L.querySelector('h3'), p.name.replace(/^Extension Nursery,?\s*/i,''), 28); }, 450));
-    L.querySelectorAll('.kv').forEach(function(el, k){ briefT.push(setTimeout(function(){ el.classList.add('in'); var b = el.querySelector('b'); if(b) typeIn(b, rows[k] ? rows[k][1] : b.textContent, 14); }, 700 + k * 170)); });
-    R.querySelectorAll('.pr').forEach(function(el, k){ briefT.push(setTimeout(function(){ el.classList.add('in'); }, 900 + k * 200)); });
+    L.querySelectorAll('.kv').forEach(function(el, k){ briefT.push(setTimeout(function(){ el.classList.add('in'); SFX.tick(); var b = el.querySelector('b'); if(b) typeIn(b, rows[k] ? rows[k][1] : b.textContent, 14); }, 700 + k * 170)); });
+    R.querySelectorAll('.pr').forEach(function(el, k){ briefT.push(setTimeout(function(){ el.classList.add('in'); SFX.tick(); }, 900 + k * 200)); });
   }
   function unbrief(quick){
+    if(!quick && $('bpL').classList.contains('on')) SFX.close();
     briefT.forEach(function(t){ clearTimeout(t); clearInterval(t); }); briefT = [];
     ['bpL', 'bpR'].forEach(function(id){ var e = $(id); if(e.classList.contains('on')){ e.classList.remove('on'); if(!quick){ e.classList.add('off'); setTimeout(function(){ e.classList.remove('off'); }, 400); } } });
     $('ret').classList.remove('on'); document.body.classList.remove('briefing'); briefLL = null;
