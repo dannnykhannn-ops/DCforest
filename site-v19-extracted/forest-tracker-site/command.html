@@ -102,6 +102,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
   font:800 1rem Figtree,sans-serif;letter-spacing:.2em;box-shadow:0 0 0 0 rgba(242,201,76,.5);animation:glow 2s infinite}
 .go svg{width:3.4rem;height:3.4rem;fill:var(--gold);display:block;margin:0 auto .4rem}
 @keyframes glow{70%{box-shadow:0 0 0 30px rgba(242,201,76,0)}100%{box-shadow:0 0 0 0 rgba(242,201,76,0)}}
+.prep{margin:14px auto 0;width:min(320px,80vw);font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--muted);letter-spacing:.06em}
+.prep.done{color:var(--green)}
+.prepbar{height:3px;margin-top:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.prepbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .4s}
+.prep.done .prepbar{opacity:.4}
 .boot{font-family:"JetBrains Mono",monospace;color:var(--cyan);font-size:.85rem;margin-top:1.1rem;min-height:1.4em}
 /* markers */
 .nm{position:relative;width:20px;height:20px}
@@ -116,6 +120,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1
 .ctrl{position:fixed;z-index:600;right:1.6rem;bottom:4.1rem;display:flex;gap:.5rem}
 .ctrl a,.ctrl button{pointer-events:auto;padding:.5rem .75rem;border-radius:.6rem;border:1px solid var(--line);background:var(--glass);color:var(--muted);font:700 .8rem Figtree,sans-serif;cursor:pointer;text-decoration:none}
 .tabs{display:none}
+.mapload{position:fixed;z-index:620;left:50%;top:42%;transform:translate(-50%,-50%) scale(.96);min-width:17rem;padding:.9rem 1.2rem;border-radius:14px;text-align:center;
+  background:rgba(2,12,8,.9);border:1px solid rgba(56,225,198,.55);box-shadow:0 0 30px rgba(56,225,198,.2);font-family:"JetBrains Mono",monospace;color:#d7f5e8;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.mapload.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.mapload i{display:inline-block;width:.7rem;height:.7rem;margin-right:.5rem;border:2px solid var(--cyan);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
+.mapload span{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+.mapload b{display:block;margin-top:.35rem;font-size:1.6rem;color:var(--gold)}
+.mlbar{height:.3rem;margin-top:.5rem;border-radius:.3rem;background:rgba(255,255,255,.1);overflow:hidden}.mlbar em{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .3s}
+.tour #tWait[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
 .tour{position:fixed;z-index:610;left:50%;bottom:4.2rem;transform:translate(-50%,12px);display:flex;align-items:center;gap:.4rem;padding:.4rem;border-radius:999px;
   background:rgba(2,12,8,.88);border:1px solid rgba(242,201,76,.55);box-shadow:0 0 28px rgba(242,201,76,.18);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
 .tour.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
@@ -252,7 +264,8 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
 <div class="bp l" id="bpL" aria-live="polite"></div><div class="bp r" id="bpR"></div><div class="ret" id="ret"><i></i><i></i><i></i><b></b><s></s><s></s></div>
 <div class="hud ticker"><span class="lb">LIVE</span><div class="run" id="run"></div></div>
 <div class="tabs" id="tabs"><button type="button" class="on" data-t="">Map</button><button type="button" data-t="nurs">Nurseries<b id="tN">–</b></button><button type="button" data-t="now">Idle<b id="tI">–</b></button><button type="button" data-t="day">▶ Day</button></div>
-<div class="tour" id="tour" role="group" aria-label="Tour controls"><button type="button" id="tAuto" aria-pressed="true">⏵ Auto</button><button type="button" id="tBack" aria-label="Previous nursery">‹ Back</button><span id="tPos">—</span><button type="button" id="tNext" class="gold">Next ›</button><button type="button" id="tExit">✕ Exit</button><button type="button" class="sndBtn" aria-label="Sound">🔊</button></div>
+<div class="mapload" id="mapLoad" role="status"><i></i><span>Bringing in the satellite view</span><b id="mapPct">0%</b><div class="mlbar"><em id="mapBar"></em></div></div>
+<div class="tour" id="tour" role="group" aria-label="Tour controls"><button type="button" id="tAuto" aria-pressed="true">⏵ Auto</button><button type="button" id="tBack" aria-label="Previous nursery">‹ Back</button><span id="tPos">—</span><button type="button" id="tNext" class="gold">Next ›</button><button type="button" id="tExit">✕ Exit</button><button type="button" class="sndBtn" aria-label="Sound">🔊</button><button type="button" id="tWait" aria-pressed="true" aria-label="Wait for map">🛰</button></div>
 <div class="ctrl"><button type="button" class="sndBtn" aria-label="Sound">🔊</button><button type="button" id="dayBtn">▶ Day in 30 s</button><button type="button" id="replay">↻ Replay intro</button><button type="button" id="fs">⛶ Full screen</button><a href="chief">Exit</a></div>
 
 <div class="intro" id="intro">
@@ -263,6 +276,7 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
     <p>DCF Command Centre</p>
     <button class="go" id="goBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 18h18l-1.6-9.2-4.6 3.9L12 5.5l-2.8 7.2-4.6-3.9z"/></svg>BEGIN</button>
     <div class="boot" id="boot">Loading the division…</div>
+    <div class="prep" id="prep" hidden><span id="prepTxt">Preparing satellite maps</span><div class="prepbar"><i id="prepBar"></i></div></div>
   </div>
 </div>
 
@@ -368,13 +382,13 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
   /* tap a nursery or a person: fly there and show the card */
   async function focusPlace(i){
     var p = P[i]; if(!p || running) return; closeSheet(); document.querySelectorAll('.nc').forEach(function(e, k){ e.classList.toggle('on', k === i); });
-    unbrief(true); await fly([p.lat, p.lon], 15, 1.8);
+    unbrief(true); await fly([p.lat, p.lon], zoomFor(15), 1.8);
     brief(p, 'TARGET LOCKED');
     clearTimeout(focusPlace.t); focusPlace.t = setTimeout(unbrief, 12000);
   }
   async function focusBike(i){
     var x = still[i]; if(!x || running) return; closeSheet(); unbrief(true);
-    await fly([x.v.lat, x.v.lon], 16, 1.8);
+    await fly([x.v.lat, x.v.lon], zoomFor(16), 1.8);
     spot(SC[x.v.state][1].toUpperCase() + (x.t ? ' · ' + dur(Date.now() / 1000 - x.t) : ''), D.person(x.v.reg).name, esc(x.v.reg) + ' · ' + (x.at ? 'at ' + esc(x.at.name.replace(/^Extension Nursery,?\s*/i,'')) : '<span data-place="' + x.v.lat + ',' + x.v.lon + '">locating…</span>'));
     if(D.fillPlaces) D.fillPlaces($('spot'));
     clearTimeout(focusPlace.t); focusPlace.t = setTimeout(unspot, 8000);
@@ -431,6 +445,7 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
   function soundBtns(){ document.querySelectorAll('.sndBtn').forEach(function(b){ b.textContent = SFX.isOn() ? '🔊' : '🔇'; b.title = SFX.isOn() ? 'Sound on: tap to mute' : 'Sound off: tap to turn on'; b.setAttribute('aria-pressed', SFX.isOn()); }); }
   document.addEventListener('click', function(e){ var b = e.target.closest('.sndBtn'); if(b){ SFX.toggle(); soundBtns(); } else SFX.unlock(); });
   soundBtns();
+  setTimeout(function(){ setWait(waitMap); }, 0);
 
   function brief(p, kicker){
     unbrief(true); document.body.classList.add('briefing');
@@ -468,15 +483,50 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
   }
   /* fetch the close-up pictures of every nursery ahead of time, a few at a time */
   var preQ = [], preN = 0;
-  function preTile(z, x, y){ preQ.push('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x); pump(); }
-  function pump(){ while(preN < 3 && preQ.length){ preN++; var im = new Image(); im.onload = im.onerror = function(){ preN--; pump(); }; im.src = preQ.shift(); } }
-  function prefetch(list, z){ list.forEach(function(p){ var n = Math.pow(2, z), x = Math.floor((p.lon + 180) / 360 * n), r = p.lat * Math.PI / 180, y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
-    for(var dy = -1; dy <= 1; dy++) for(var dx = -2; dx <= 2; dx++) preTile(z, x + dx, y + dy); }); }
+  /* ---- maps ready before BEGIN: while the welcome screen shows, fetch every nursery's satellite view in
+     tour order (the browser keeps them for a day), plus the whole-division view. A few at a time, so it never
+     floods a slow line; during the tour it slows down further so the screen in view comes first. */
+  var preZ = null, preQ = [], preN = 0, preMax = 4, preSites = [], preDone = 0, preTotal = 0;
+  function tileXY(lat, lon, z){ var n = Math.pow(2, z), r = lat * Math.PI / 180; return [Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)]; }
+  function tileUrl(z, x, y){ return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x; }
+  function preTile(z, x, y, site){ preQ.push({u:tileUrl(z, x, y), s:site}); pump(); }
+  function pump(){ while(preN < preMax && preQ.length){ var job = preQ.shift(); preN++; var im = new Image();
+    im.onload = im.onerror = function(){ preN--; if(job.s){ job.s.left--; if(!job.s.left){ preDone++; preShow(); } } pump(); }; im.src = job.u; } }
+  function preShow(){ var el = $('prep'); if(!el || !preTotal) return; el.hidden = false;
+    $('prepTxt').textContent = preDone >= preTotal ? 'Satellite maps ready ✓' : 'Preparing satellite maps · ' + preDone + ' / ' + preTotal; $('prepBar').style.width = Math.round(preDone / preTotal * 100) + '%';
+    el.classList.toggle('done', preDone >= preTotal); }
+  function preloadAll(){
+    if(preloadAll.started || !P.length) return; preloadAll.started = true;
+    var z = preZ = zoomFor(14), cols = Math.ceil(innerWidth / 256) + 1, rows = Math.ceil(innerHeight / 256) + 1;
+    P.forEach(function(p){ var c = tileXY(p.lat, p.lon, z), site = {left:0}; preSites.push(site);
+      for(var dy = -Math.floor(rows / 2); dy <= Math.floor(rows / 2); dy++) for(var dx = -Math.floor(cols / 2); dx <= Math.floor(cols / 2); dx++){ site.left++; preTile(z, c[0] + dx, c[1] + dy, site); } });
+    preTotal = P.length; preShow();
+  }
 
   function spot(k, h, p){ $('spotK').textContent = k; $('spotH').textContent = h; $('spotP').innerHTML = p; $('spot').classList.add('show'); }
   function unspot(){ $('spot').classList.remove('show'); }
   function wait(ms){ return new Promise(function(r){ setTimeout(r, reduce ? Math.min(ms, 300) : ms); }); }
-  function tiles(){ return new Promise(function(r){ var t = setTimeout(r, 4500); if(!sat.isLoading || !sat.isLoading()){ clearTimeout(t); return r(); } sat.once('load', function(){ clearTimeout(t); r(); }); }); }
+  /* ---- the map keeps pace with the internet ----
+     Wait for map ON: after each move the tour holds until the satellite picture has arrived (with a progress
+     pill), then the briefing opens and its timer starts. OFF: it never waits more than a moment.
+     A slow connection (measured from how long pictures take) gets one zoom level less: a quarter of the pictures. */
+  var waitMap = true; try{ waitMap = localStorage.getItem('cc-waitmap') !== 'off'; }catch(e){}
+  var nc = navigator.connection || {}, slowNet = !!(nc.saveData || /(^|-)2g|3g/.test(nc.effectiveType || '') || (nc.downlink && nc.downlink < 1.5));
+  var pend = 0, done = 0;
+  sat.on('tileloadstart', function(){ pend++; }); sat.on('tileload tileerror', function(){ done++; showLoad(); });
+  sat.on('load', function(){ pend = done = 0; showLoad(); });
+  function showLoad(){ var el = $('mapLoad'); if(!el.classList.contains('on')) return; var pc = pend ? Math.min(99, Math.round(done / pend * 100)) : 100; $('mapPct').textContent = pc + '%'; $('mapBar').style.width = pc + '%'; }
+  function zoomFor(z){ return slowNet ? z - 1 : z; }
+  function tiles(){
+    var t0 = Date.now();
+    return new Promise(function(r){
+      if(!sat.isLoading || !sat.isLoading()) return r();
+      var cap = waitMap ? 30000 : 900, shown = setTimeout(function(){ if(waitMap){ $('mapLoad').classList.add('on'); showLoad(); } }, 400);
+      var t = setTimeout(fin, cap); sat.once('load', fin);
+      function fin(){ clearTimeout(t); clearTimeout(shown); sat.off('load', fin); $('mapLoad').classList.remove('on'); r(); }
+    }).then(function(){ var ms = Date.now() - t0; if(ms > 6000 && !slowNet){ slowNet = true; } else if(ms < 1200 && slowNet && !(nc.saveData)){ slowNet = false; } });
+  }
+  function setWait(on){ waitMap = on; try{ localStorage.setItem('cc-waitmap', on ? 'on' : 'off'); }catch(e){} $('tWait').setAttribute('aria-pressed', on); $('tWait').title = on ? 'The tour waits for the map to load' : 'The tour does not wait for the map'; }
   function fly(ll, z, s){ return new Promise(function(r){ map.once('moveend', function(){ r(); }); if(reduce) map.setView(ll, z); else map.flyTo(ll, z, {duration:s || 2.4, easeLinearity:.15}); }).then(tiles); }
   /* keep the nurseries clear of the side panels, the ticker and (on a phone) the tab bar */
   function pad(){ var ph = innerWidth <= 820, l = document.querySelector('.hud.left').getBoundingClientRect(), n = $('nurs').getBoundingClientRect(), fs = parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -504,12 +554,13 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
   $('tNext').onclick = function(){ tour.mode = 'manual'; tour.skip++; tourBar(true); poke(); };
   $('tBack').onclick = function(){ tour.mode = 'manual'; tour.back++; tourBar(true); poke(); };
   $('tAuto').onclick = function(){ if(tour.mode === 'auto') return; tour.mode = 'auto'; tourBar(true); if(tour.wake){ var w = tour.wake; tour.t = setTimeout(w, 2500); } };
+  $('tWait').onclick = function(){ setWait(!waitMap); if(!waitMap && $('mapLoad').classList.contains('on')) sat.fire('load'); };
   $('tExit').onclick = function(){ tour.exit = true; tourBar(true); poke(); };
   addEventListener('keydown', function(e){ if(!$('tour').classList.contains('on')) return;
     if(e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('tNext').click(); } else if(e.key === 'ArrowLeft') $('tBack').click(); else if(e.key === 'Escape') $('tExit').click(); });
 
   async function reveal(){
-    if(running) return; running = true; clearInterval(idleT); unspot();
+    if(running) return; running = true; clearInterval(idleT); unspot(); preMax = 2; preloadAll();
     tour.mode = 'auto'; tour.skip = tour.back = 0; tour.exit = false; tourBar(true, 'Punjab');
     document.querySelectorAll('.hud.left,.hud.nurs').forEach(function(e){ e.style.opacity = 0; });
     map.setView([30.4, 70.5], 5);
@@ -523,7 +574,7 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
     while(i < P.length && !tour.exit){
       var p = P[i]; document.querySelectorAll('.nc').forEach(function(e){ e.classList.remove('on'); }); var c = $('nc' + i); if(c) c.classList.add('on');
       tourBar(true, (i + 1) + ' / ' + P.length);
-      await fly([p.lat, p.lon], 14, tour.mode === 'auto' ? 2.2 : 1.6);
+      await fly([p.lat, p.lon], preZ || zoomFor(14), tour.mode === 'auto' ? 2.2 : 1.6);
       if(tour.exit) break;
       brief(p, 'TARGET ' + (i + 1) + ' OF ' + P.length);
       await tourWait(4800);
@@ -542,7 +593,7 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
       spot('DIVISION SUMMARY', s.moved + ' of ' + s.total + ' in the field today', '<b>' + s.staffed + ' of ' + P.length + ' nurseries staffed</b> · ' + s.km.toLocaleString('en-US') + ' km covered · ' + (s.attn ? s.attn + ' need attention' : 'all in order'));
       await tourWait(6000); unspot();
     }
-    tourBar(false); running = false;
+    tourBar(false); running = false; preMax = 4; pump();
     if(!exited && tour.mode === 'auto') idle();   // after Exit or a manual tour, the screen stays where the viewer left it
   }
   /* after the reveal: every 25 s, spotlight one nursery and come back */
@@ -551,7 +602,7 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
     idleT = setInterval(async function(){
       if(running || !P.length || document.body.classList.contains('sheet') || Date.now() - lastTouch < 60000) return;
       var p = P[i++ % P.length]; document.querySelectorAll('.nc').forEach(function(e, k){ e.classList.toggle('on', k === P.indexOf(p)); });
-      await fly([p.lat, p.lon], 14, 2.4);
+      await fly([p.lat, p.lon], preZ || zoomFor(14), 2.4);
       brief(p, 'SPOTLIGHT');
       await wait(7000); unbrief(); await wait(400);
       await fitAll(2.4);
@@ -607,13 +658,13 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
       D.get('api/trail.json?date=' + day).catch(function(){ return null; }), D.get('api/activity.json?date=' + day).catch(function(){ return null; }),
       D.get('api/field/incidents?from=' + day).catch(function(){ return null; })]).then(function(r){
       fleet = r[0] && r[0].available ? r[0] : null; if(r[1]){ places = r[1].places; assign = r[1].assign; } trail = r[2]; act = r[3]; inc = (r[4] && r[4].incidents) || [];
-      compute(); if(!prefetch.done && P.length){ prefetch.done = true; prefetch(P, 14); } drawBikes(); if(!running){ drawNurseries(); drawStats(); } drawNow(); drawTicker(); $('tN').textContent = P.filter(function(p){ return p.present; }).length + '/' + P.length;
+      compute(); if(!running && $('intro') && !$('intro').classList.contains('out')) setTimeout(preloadAll, 600); drawBikes(); if(!running){ drawNurseries(); drawStats(); } drawNow(); drawTicker(); $('tN').textContent = P.filter(function(p){ return p.present; }).length + '/' + P.length;
     });
   }
   var steps = ['Linking to the tracking network…', 'Reading every bike…', 'Mapping the nurseries…', 'Ready.'], si = 0;
   var bootT = setInterval(function(){ $('boot').textContent = steps[Math.min(si++, steps.length - 1)]; }, 700);
   D.loadStaff().then(load).then(function(){ clearInterval(bootT); $('boot').textContent = 'Ready. Tap BEGIN.'; });
-  (function(){ var v = $('introV'); if(reduce || (navigator.connection && navigator.connection.saveData)) return;
+  (function(){ var v = $('introV'); if(reduce || slowNet) return;
     var nm = innerWidth > 900 && innerWidth >= innerHeight ? 'wall-1080' : 'storm-phone'; v.poster = 'assets/video/' + (nm === 'wall-1080' ? 'wall-poster' : nm) + '.webp'; v.src = 'assets/video/' + nm + '.mp4';
     v.addEventListener('playing', function(){ v.classList.add('on'); }, {once:true}); var p = v.play(); if(p && p.catch) p.catch(function(){}); })();
   $('goBtn').onclick = function(){ setTimeout(function(){ $('introV').pause(); }, 1200); $('intro').classList.add('out'); try{ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function(){}); }catch(e){} reveal(); };
