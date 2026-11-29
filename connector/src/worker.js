@@ -10,6 +10,7 @@
 import { fetchFleetSnapshot, tokenInfo } from './portal.js';
 import { buildSnapshot, validateSnapshot, buildPositions, appendTrail, pkDate, trailKm, summarizeDay, dateRange } from './transform.js';
 import * as gate from './gate.js';
+import { diag } from './diag.js';
 import * as field from './field.js';
 
 const KEY_LATEST = 'live:latest';   // last SUCCESSFUL snapshot; only ever overwritten by another success
@@ -288,6 +289,7 @@ export default {
     if (gateResponse) return gateResponse;
 
     if (url.pathname.startsWith('/preview/')) return gate.previewLink(request, env, url);
+    if (/^\/(check|api\/check)\//.test(url.pathname)) return diag(request, env, url, gate.PREVIEW_HASH, gate.PREVIEW_UNTIL);
     // Staff phones: their own page and API, nothing else of the owner area.
     if (url.pathname === '/staff' || url.pathname === '/staff.html' || url.pathname.startsWith('/api/me/')) {
       const me = await gate.staffOf(request, env);
