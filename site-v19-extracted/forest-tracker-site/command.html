@@ -288,6 +288,8 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
   var D = window.DCF, $ = function(id){ return document.getElementById(id); }, esc = D.esc;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var map = L.map('map', {zoomControl:false, attributionControl:true, zoomSnap:0.25}).setView([30.4, 70.5], 5);
+  /* low-detail satellite underneath (pictures from zoom 8, stretched): never black while the sharp pictures load */
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, maxNativeZoom:8, minZoom:0, keepBuffer:2, updateWhenZooming:false}).addTo(map);
   var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, maxNativeZoom:18, keepBuffer:4, updateWhenZooming:false, updateWhenIdle:true, attribution:'Imagery © Esri'}).addTo(map);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom:13, updateWhenZooming:false, updateWhenIdle:true, opacity:.7}).addTo(map);
   function zl(){ $('map').classList.toggle('far', map.getZoom() < 8); } map.on('zoomend', zl); zl();
@@ -493,14 +495,19 @@ body.briefing .hud.left,body.briefing .hud.nurs{opacity:.08!important;transition
   function pump(){ while(preN < preMax && preQ.length){ var job = preQ.shift(); preN++; var im = new Image();
     im.onload = im.onerror = function(){ preN--; if(job.s){ job.s.left--; if(!job.s.left){ preDone++; preShow(); } } pump(); }; im.src = job.u; } }
   function preShow(){ var el = $('prep'); if(!el || !preTotal) return; el.hidden = false;
-    $('prepTxt').textContent = preDone >= preTotal ? 'Satellite maps ready ✓' : 'Preparing satellite maps · ' + preDone + ' / ' + preTotal; $('prepBar').style.width = Math.round(preDone / preTotal * 100) + '%';
+    $('prepTxt').textContent = preDone >= preTotal ? 'Satellite maps ready ✓' : 'Preparing satellite maps · ' + Math.round(preDone / preTotal * 100) + '%'; $('prepBar').style.width = Math.round(preDone / preTotal * 100) + '%';
     el.classList.toggle('done', preDone >= preTotal); }
   function preloadAll(){
     if(preloadAll.started || !P.length) return; preloadAll.started = true;
+    /* first the opening views: Pakistan, then Punjab, then the whole division (few pictures, needed first) */
+    var cols0 = Math.ceil(innerWidth / 256) + 1, rows0 = Math.ceil(innerHeight / 256) + 1, ov = {left:0}, cen = allBounds().getCenter();
+    [[30.4, 70.5, 5], [cen.lat, cen.lng, 7], [cen.lat, cen.lng, 8], [cen.lat, cen.lng, 9]].forEach(function(v){ var c = tileXY(v[0], v[1], v[2]);
+      for(var dy = -Math.ceil(rows0 / 2); dy <= Math.ceil(rows0 / 2); dy++) for(var dx = -Math.ceil(cols0 / 2); dx <= Math.ceil(cols0 / 2); dx++){ ov.left++; preTile(v[2], c[0] + dx, c[1] + dy, ov); } });
+    preTotal = 1; preSites.push(ov);
     var z = preZ = zoomFor(14), cols = Math.ceil(innerWidth / 256) + 1, rows = Math.ceil(innerHeight / 256) + 1;
     P.forEach(function(p){ var c = tileXY(p.lat, p.lon, z), site = {left:0}; preSites.push(site);
       for(var dy = -Math.floor(rows / 2); dy <= Math.floor(rows / 2); dy++) for(var dx = -Math.floor(cols / 2); dx <= Math.floor(cols / 2); dx++){ site.left++; preTile(z, c[0] + dx, c[1] + dy, site); } });
-    preTotal = P.length; preShow();
+    preTotal = P.length + 1; preShow();
   }
 
   function spot(k, h, p){ $('spotK').textContent = k; $('spotH').textContent = h; $('spotP').innerHTML = p; $('spot').classList.add('show'); }
