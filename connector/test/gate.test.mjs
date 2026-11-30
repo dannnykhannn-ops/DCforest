@@ -118,3 +118,29 @@ test('the preview link opens only the Command Chief page and the Command Centre,
   for (const p of ['/today', '/places', '/control', '/summary', '/api/report.json']) assert.notEqual((await go(p, cookie)).status, 200, p);
   assert.equal((await go('/api/field/places', cookie, { method: 'POST', body: '{}' })).status, 403);
 });
+
+test('Majid signs in with a starting PIN, chooses his own, and the starting PIN stops working', async () => {
+  const env = newEnv(), owner = await ownerCookie(env);
+  assert.equal((await call(env, '/api/gate/chief-pin', { method: 'POST', cookie: owner, body: { pin: '1111' } })).status, 200);
+  let st = await (await call(env, '/api/gate/state', { cookie: owner })).json();
+  assert.equal(st.chiefPinSet, true); assert.equal(st.chiefOwnPin, false);
+  const chief = cookieOf(await call(env, '/api/gate/chief', { method: 'POST', body: { pin: '1111' } }));
+  assert.ok(chief);
+  assert.equal((await (await call(env, '/api/gate/state', { cookie: chief })).json()).choosePin, true);
+  // wrong current PIN, and a PIN that is too short, are refused
+  assert.equal((await call(env, '/api/gate/chief-own-pin', { method: 'POST', cookie: chief, body: { current: '9999', pin: '2468' } })).status, 401);
+  assert.equal((await call(env, '/api/gate/chief-own-pin', { method: 'POST', cookie: chief, body: { current: '1111', pin: '12' } })).status, 400);
+  // nobody but Majid can change it this way
+  assert.ok((await call(env, '/api/gate/chief-own-pin', { method: 'POST', cookie: owner, body: { current: '1111', pin: '2468' } })).status >= 400);
+  const r = await call(env, '/api/gate/chief-own-pin', { method: 'POST', cookie: chief, body: { current: '1111', pin: '2468' } });
+  assert.equal(r.status, 200); const chief2 = cookieOf(r);
+  assert.equal((await call(env, '/chief', { cookie: chief2 })).status, 200);
+  assert.notEqual((await call(env, '/chief', { cookie: chief })).status, 200, 'old device signed out');
+  assert.equal((await call(env, '/api/gate/chief', { method: 'POST', body: { pin: '1111' } })).status, 401);
+  assert.equal((await call(env, '/api/gate/chief', { method: 'POST', body: { pin: '2468' } })).status, 200);
+  st = await (await call(env, '/api/gate/state', { cookie: owner })).json();
+  assert.equal(st.chiefOwnPin, true);
+  assert.equal((await call(env, '/chief', { cookie: owner })).status, 200, 'the owner can still open his page');
+  assert.equal((await call(env, '/api/gate/chief-off', { method: 'POST', cookie: owner })).status, 200);
+  assert.notEqual((await call(env, '/chief', { cookie: chief2 })).status, 200, 'removing access signs him out');
+});

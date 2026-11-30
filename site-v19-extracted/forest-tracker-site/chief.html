@@ -23,6 +23,22 @@ a{color:inherit}
 canvas#dust{position:fixed;inset:0;z-index:-1;pointer-events:none}
 .wrap{max-width:1180px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .top{display:flex;align-items:center;gap:12px}
+.pinb{margin-left:10px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--gold);font:800 .85rem Figtree,sans-serif;cursor:pointer}
+.pinb:hover{border-color:var(--gold)}
+.pdlg{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(2,8,5,.72)}
+.pdlg[hidden]{display:none}
+.pcard{width:min(420px,100%);padding:26px 24px 22px;border-radius:22px;background:rgba(6,22,14,.96);border:1px solid rgba(242,201,76,.45);box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center}
+.pcard svg{width:46px;height:46px;fill:var(--gold);filter:drop-shadow(0 0 12px rgba(242,201,76,.5))}
+.pcard h3{margin:8px 0 6px;font-family:Cinzel,serif;color:var(--gold);font-size:1.35rem}
+.pcard p{margin:0 0 16px;color:var(--muted);font-size:.95rem}
+.pcard label{display:block;text-align:left;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:10px 0 5px 4px}
+.pcard input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#fff;font:700 1.2rem Figtree,sans-serif;letter-spacing:.3em;text-align:center}
+.pcard input:focus{outline:none;border-color:var(--gold)}
+.pcard .row{display:flex;gap:8px;margin-top:16px}
+.pcard button{flex:1;padding:13px;border-radius:12px;border:0;font:800 1rem Figtree,sans-serif;cursor:pointer}
+.pcard .go2{background:linear-gradient(135deg,#fcde84,#e2b64a);color:#1c2a10}
+.pcard .no{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid rgba(255,255,255,.18)}
+.pmsg{min-height:1.3em;margin-top:10px;font-weight:700;font-size:.9rem;color:#fca5a5}.pmsg.ok{color:#86efac}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(0,0,0,.35);font-weight:800;font-size:.85rem;color:var(--gold)}
 .badge svg{width:18px;height:18px;fill:var(--gold)}
 .spacer{flex:1}
@@ -99,7 +115,7 @@ h2{font-family:Cinzel,serif;font-weight:700;letter-spacing:.14em;text-transform:
 <div class="wrap">
   <div class="top">
     <span class="badge"><svg viewBox="0 0 24 24"><path d="M3 18h18l-1.6-9.2-4.6 3.9L12 5.5l-2.8 7.2-4.6-3.9z"/></svg>Command Chief</span>
-    <span class="spacer"></span><span class="clock" id="clock"></span>
+    <span class="spacer"></span><span class="clock" id="clock"></span><button class="pinb" id="pinBtn" type="button" hidden>My PIN</button>
   </div>
 
   <section class="hero">
@@ -189,6 +205,48 @@ h2{font-family:Cinzel,serif;font-weight:700;letter-spacing:.14em;text-transform:
     P.forEach(function(p){ p.y -= p.s; p.a += .01; if(p.y < -.02){ p.y = 1.02; p.x = Math.random(); }
       x.beginPath(); x.arc(p.x * W + Math.sin(p.a) * 12, p.y * H, p.r, 0, 7); x.fillStyle = 'rgba(242,201,76,' + (.25 + Math.sin(p.a) * .2) + ')'; x.fill(); });
     requestAnimationFrame(frame); })();
+})();
+</script>
+<div class="pdlg" id="pdlg" hidden role="dialog" aria-modal="true" aria-labelledby="pT">
+  <form class="pcard" id="pForm" autocomplete="off">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-1.6-9.2-4.6 3.9L12 5.5l-2.8 7.2-4.6-3.9z"/><path d="M4 19.5h16v1.5H4z"/></svg>
+    <h3 id="pT">Change my PIN</h3><p id="pS">Only you will know it. Your other devices will need the new PIN.</p>
+    <label for="pCur" id="pCurL">Current PIN</label><input id="pCur" type="password" inputmode="numeric" maxlength="12" required>
+    <label for="pNew">New PIN (4 to 12 digits)</label><input id="pNew" type="password" inputmode="numeric" maxlength="12" required>
+    <label for="pNew2">New PIN again</label><input id="pNew2" type="password" inputmode="numeric" maxlength="12" required>
+    <div class="pmsg" id="pMsg"></div>
+    <div class="row"><button type="button" class="no" id="pNo">Later</button><button type="submit" class="go2" id="pGo">Save PIN</button></div>
+  </form>
+</div>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function open(first){ $('pT').textContent = first ? 'Choose your own PIN' : 'Change my PIN';
+    $('pS').textContent = first ? 'Welcome, sir. Please replace the PIN you were given with one only you know.' : 'Only you will know it. Your other devices will need the new PIN.';
+    $('pCurL').textContent = first ? 'PIN you were given' : 'Current PIN'; $('pMsg').textContent = ''; $('pMsg').className = 'pmsg';
+    $('pdlg').hidden = false; setTimeout(function(){ $('pCur').focus(); }, 50); }
+  function close(){ $('pdlg').hidden = true; ['pCur', 'pNew', 'pNew2'].forEach(function(i){ $(i).value = ''; }); }
+  fetch('/api/gate/state', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(st){
+    if(!st || !st.chief) return;
+    $('pinBtn').hidden = false; $('pinBtn').onclick = function(){ open(false); };
+    if(st.choosePin) setTimeout(function(){ open(true); }, 1800);
+  }).catch(function(){});
+  $('pNo').onclick = close;
+  $('pdlg').addEventListener('click', function(e){ if(e.target === this) close(); });
+  addEventListener('keydown', function(e){ if(e.key === 'Escape' && !$('pdlg').hidden) close(); });
+  $('pForm').addEventListener('submit', function(e){
+    e.preventDefault(); var m = $('pMsg'); m.className = 'pmsg';
+    var cur = $('pCur').value.trim(), a = $('pNew').value.trim(), b = $('pNew2').value.trim();
+    if(!/^[0-9]{4,12}$/.test(a)){ m.textContent = 'Use 4 to 12 digits.'; return; }
+    if(a !== b){ m.textContent = 'The two new PINs do not match.'; return; }
+    $('pGo').disabled = true;
+    fetch('/api/gate/chief-own-pin', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({current: cur, pin: a})})
+      .then(function(r){ return r.json().then(function(j){ return [r.status, j]; }); }).then(function(x){
+        $('pGo').disabled = false; var j = x[1];
+        if(j.ok){ m.className = 'pmsg ok'; m.textContent = 'Saved. Your new PIN is set.'; setTimeout(close, 1400); return; }
+        m.textContent = j.error === 'current' ? 'The current PIN is not right.' : j.error === 'same' ? 'Choose a PIN different from the current one.' : j.error === 'locked' ? 'Too many tries. Please wait ' + (j.minutes || 'a few') + ' minutes.' : 'That PIN cannot be used. Try another.';
+      }).catch(function(){ $('pGo').disabled = false; m.textContent = 'No connection. Please try again.'; });
+  });
 })();
 </script>
 </body>

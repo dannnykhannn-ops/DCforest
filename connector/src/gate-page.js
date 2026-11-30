@@ -160,8 +160,8 @@ a.mini{text-decoration:none;display:inline-block}
     <ul id="lUsed"></ul>
 
     <h2 style="margin-top:22px">&#9819; Majid Shamrez (crown)</h2>
-    <p class="sub">His own entry, one level below you: the crown button opens the DCF Command Centre. He sees everything but cannot change settings. Setting a new PIN signs his old devices out.</p>
-    <form id="fCpin" class="revf" autocomplete="off"><input id="cpinNew" type="password" inputmode="numeric" maxlength="12" placeholder="New PIN (4–12 digits)"><button class="mini" type="submit">Set his PIN</button></form>
+    <p class="sub">His own entry, one level below you: the crown button opens the DCF Command Centre. He sees everything but cannot change settings. Give him a starting PIN (through his staff); after signing in he chooses his own, which you never see. Setting a new starting PIN signs his devices out.</p>
+    <form id="fCpin" class="revf" autocomplete="off"><input id="cpinNew" type="password" inputmode="numeric" maxlength="12" placeholder="Starting PIN (4–12 digits)"><button class="mini" type="submit">Set starting PIN</button></form>
     <div class="row"><div><b id="cpinLbl"></b><small id="cpinSub"></small></div><button class="mini danger" id="bCoff" type="button">Remove his access</button></div>
 
     <h2 style="margin-top:22px">Reviewers</h2>
@@ -238,8 +238,8 @@ a.mini{text-decoration:none;display:inline-block}
     }).join('') : '<li><span>None yet.</span></li>';
     document.querySelectorAll('[data-theme]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-theme') === (s.theme || 'classic')); });
     $('themeSub').textContent = (s.theme === 'new' ? 'New design on this device.' : 'Classic design on this device.') + ' Visitors always see the classic site.';
-    $('cpinLbl').textContent = s.chiefPinSet ? 'Crown access is on' : 'No PIN set yet';
-    $('cpinSub').textContent = s.chiefPinSet ? 'Give Majid his PIN; he taps the crown and enters it.' : 'Set a PIN to give him access.';
+    $('cpinLbl').textContent = !s.chiefPinSet ? 'No PIN set yet' : s.chiefOwnPin ? 'He is using his own PIN' : 'Starting PIN set';
+    $('cpinSub').textContent = !s.chiefPinSet ? 'Set a starting PIN to give him access.' : s.chiefOwnPin ? 'Chosen by him' + (s.chiefPinAt ? ' on ' + new Date(s.chiefPinAt).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) : '') + '. You can still open his page, or remove his access.' : 'Waiting for him to sign in and choose his own PIN.';
     $('bCoff').hidden = !s.chiefPinSet;
     var rv = s.reviewers || [];
     $('lRev').innerHTML = rv.length ? rv.map(function(r){

@@ -114,6 +114,8 @@ const publicState = (cfg, env) => ({
   passes: cfg.passes.map((p) => ({ code: p.code, createdAt: p.createdAt, usedAt: p.usedAt || null })),
   reviewers: cfg.reviewers.map((r) => ({ id: r.id, name: r.name, code: r.usedAt ? null : r.code, createdAt: r.createdAt, usedAt: r.usedAt || null })),
   chiefPinSet: !!cfg.chief,
+  chiefOwnPin: !!(cfg.chief && !cfg.chief.starting),
+  chiefPinAt: cfg.chief ? cfg.chief.setAt : null,
   staffPasses: cfg.staffPasses.map((r) => ({ id: r.id, name: r.name, reg: r.reg, code: r.usedAt ? null : r.code, createdAt: r.createdAt, usedAt: r.usedAt || null })),
 });
 
@@ -194,7 +196,7 @@ export async function route(request, env, url) {
     const s = await readSession(request, env, cfg);
     if (s && s.r === 'reviewer') return json({ reviewer: true, name: s.name, theme: themeFor(request) });
     if (s && s.r === 'staff') return json({ staff: true, name: s.name, reg: s.reg });
-    if (s && s.r === 'chief') return json({ chief: true, name: CHIEF_NAME, theme: themeFor(request) });
+    if (s && s.r === 'chief') return json({ chief: true, name: CHIEF_NAME, theme: themeFor(request), choosePin: !!(cfg.chief && cfg.chief.starting) });
     return s && s.r === 'admin' ? json({ ...publicState(cfg, env), theme: themeFor(request) }) : json({ error: 'forbidden' }, 403);
   }
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
@@ -258,6 +260,20 @@ export async function route(request, env, url) {
     return json({ ok: true, reviewer: true, name: s.name, theme }, 200, { 'Set-Cookie': themeCookie(theme) });
   }
 
+  if (action === 'chief-own-pin' && s && s.r === 'chief') {   // the DCF chooses his own PIN; nobody else ever sees it
+    const wait = lockedFor(cfg, 'chief', now);
+    if (wait) return json({ error: 'locked', minutes: wait }, 429);
+    const cur = String(body.current || '').trim(), pin = String(body.pin || '').trim();
+    if (!same(await hmac(secretOf(env, 'SESSION_SECRET'), 'chief:' + cur), cfg.chief.pin)) { noteFail(cfg, 'chief', now); await saveCfg(env, cfg); return json({ error: 'current' }, 401); }
+    if (!/^\d{4,12}$/.test(pin)) return json({ error: 'pin' }, 400);
+    if (same(pin, cur)) return json({ error: 'same' }, 400);
+    if (same(pin, secretOf(env, 'ADMIN_PIN'))) return json({ error: 'pin' }, 400);
+    cfg.chief = { pin: await hmac(secretOf(env, 'SESSION_SECRET'), 'chief:' + pin), k: b64u(crypto.getRandomValues(new Uint8Array(6))), setAt: new Date(now).toISOString(), starting: false };
+    delete cfg.fails.chief; await saveCfg(env, cfg);
+    // a new PIN signs his other devices out; this one gets a fresh sign-in
+    return json({ ok: true }, 200, { 'Set-Cookie': await makeCookie(env, 'chief', cfg.gen, CHIEF_DAYS * 1440, null, { k: cfg.chief.k }) });
+  }
+
   // Everything below needs an owner session.
   if (!s || s.r !== 'admin') return json({ error: 'forbidden' }, 403);
   prune(cfg, now);
@@ -282,7 +298,7 @@ export async function route(request, env, url) {
     const pin = String(body.pin || '').trim();
     if (!/^\d{4,12}$/.test(pin)) return json({ error: 'pin' }, 400);
     if (same(pin, secretOf(env, 'ADMIN_PIN'))) return json({ error: 'same-as-owner' }, 400);
-    cfg.chief = { pin: await hmac(secretOf(env, 'SESSION_SECRET'), 'chief:' + pin), k: b64u(crypto.getRandomValues(new Uint8Array(6))), setAt: new Date(now).toISOString() };
+    cfg.chief = { pin: await hmac(secretOf(env, 'SESSION_SECRET'), 'chief:' + pin), k: b64u(crypto.getRandomValues(new Uint8Array(6))), setAt: new Date(now).toISOString(), starting: true };
     await saveCfg(env, cfg);
     return json({ ok: true, ...publicState(cfg, env) });
   }
