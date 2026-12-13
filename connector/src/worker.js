@@ -13,6 +13,7 @@ import { buildSnapshot, validateSnapshot, buildPositions, appendTrail, pkDate, t
 import * as gate from './gate.js';
 import { diag } from './diag.js';
 import * as field from './field.js';
+import { readLogin } from './creds.js';
 
 const KEY_LATEST = 'live:latest';   // last SUCCESSFUL snapshot; only ever overwritten by another success
 const KEY_STATUS = 'live:status';   // last failed attempt; written only on failure
@@ -27,18 +28,18 @@ function failureClass(err) {
   return m ? m[1] : 'network';
 }
 
-/* The token to use now. With PORTAL_USER and PORTAL_PASSWORD set, a missing or nearly expired
+/* The token to use now. With sign-in details saved (owner panel, or PORTAL_USER and PORTAL_PASSWORD), a missing or nearly expired
    token is replaced by logging in; otherwise the pasted token or PORTAL_TOKEN secret is used. */
 async function portalToken(env, now) {
   // the token in KV (pasted in Developer mode, or from the last automatic login) wins over the secret
   const token = ((await env.LIVE.get('portal:token')) || env.PORTAL_TOKEN || '').trim();
-  const auto = Boolean(env.PORTAL_USER && env.PORTAL_PASSWORD);
+  const login = await readLogin(env), auto = Boolean(login);
   if (!auto) return { token, auto };
   const info = token ? tokenInfo(token) : null;
   if (info && info.expiresAt && info.expiresAt - now > RENEW_MARGIN_MS) return { token, auto };
   if (await env.LIVE.get(KEY_LOGIN_REFUSED)) throw new Error('auth: automatic login was refused recently; waiting before trying again');
   try {
-    const fresh = await loginToPortal(env.PORTAL_USER.trim(), env.PORTAL_PASSWORD);
+    const fresh = await loginToPortal(login.identifier, login.password);
     await env.LIVE.put('portal:token', fresh);
     return { token: fresh, auto };
   } catch (err) {

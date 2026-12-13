@@ -139,6 +139,8 @@ npx wrangler secret put PORTAL_USER       # the portal email or CNIC
 npx wrangler secret put PORTAL_PASSWORD
 ```
 
+Or, without touching Cloudflare, use **Automatic login** in the owner panel on `/gate` (stored encrypted in KV).
+
 (Or Cloudflare dashboard → Workers → dc-forest-live → Settings → Variables and Secrets.) Change the
 `PORTAL_PASSWORD` secret whenever the portal password changes. If the portal refuses the login, the
 connector waits an hour before trying again.

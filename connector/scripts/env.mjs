@@ -16,6 +16,7 @@ export function memoryKV(initial = {}) {
   return {
     async get(key, type) { const v = store.get(key); return v === undefined ? null : type === 'json' ? JSON.parse(v) : v; },
     async put(key, value, opts) { store.set(key, value instanceof ArrayBuffer ? value : String(value)); meta.set(key, opts && opts.metadata); },
+    async delete(key) { store.delete(key); meta.delete(key); },
     async getWithMetadata(key) { return { value: store.has(key) ? store.get(key) : null, metadata: meta.get(key) || null }; },
   };
 }

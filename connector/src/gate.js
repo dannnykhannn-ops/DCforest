@@ -7,7 +7,8 @@
    Secrets: ADMIN_PIN, SESSION_SECRET.  State: KV key "gate:config". */
 
 import { GATE_PAGE } from './gate-page.js';
-import { tokenInfo, fetchFleetSnapshot } from './portal.js';
+import { tokenInfo, fetchFleetSnapshot, loginToPortal } from './portal.js';
+import { saveLogin, readLogin, removeLogin } from './creds.js';
 
 const CFG_KEY = 'gate:config';
 const COOKIE = 'dcf_s';
@@ -201,7 +202,8 @@ export async function route(request, env, url) {
     if (!(s && s.r === 'admin')) return json({ error: 'forbidden' }, 403);
     const [latest, status] = await Promise.all([env.LIVE.get('live:latest', 'json'), env.LIVE.get('live:status', 'json')]);
     const exp = latest && latest.authExpiresAt, failing = status && latest && Date.parse(status.lastAttemptAt) > Date.parse(latest.fetchedAt);
-    return json({ ...publicState(cfg, env), theme: themeFor(request), portal: { expiresAt: exp || null, lastSync: latest ? latest.fetchedAt : null, error: failing ? status.lastError : null } });
+    const auto = !!(await readLogin(env));
+    return json({ ...publicState(cfg, env), theme: themeFor(request), portal: { auto, expiresAt: auto ? null : exp || null, lastSync: latest ? latest.fetchedAt : null, error: failing ? status.lastError : null } });
   }
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   if (action === 'leave') return json({ ok: true }, 200, { 'Set-Cookie': clearCookie });
@@ -309,6 +311,23 @@ export async function route(request, env, url) {
     await env.LIVE.put('portal:token', tok);
     return json({ ok: true, expiresAt: info && info.expiresAt ? new Date(info.expiresAt).toISOString() : null });
   }
+  if (action === 'portal-login') {               // owner saves the portal sign-in once; tried for real before it is kept
+    const identifier = String(body.identifier || '').trim(), password = String(body.password || '');
+    if (!identifier || !password || identifier.length > 200 || password.length > 200) return json({ error: 'login' }, 400);
+    let tok;
+    try {
+      tok = await loginToPortal(identifier, password);
+      const r = await fetchFleetSnapshot(tok); if (!r.items || !r.items.length) throw new Error('validation: empty');
+    } catch (e) {
+      const why = String(e && e.message || e);
+      return json({ error: why.startsWith('auth:') ? 'refused' : 'unreachable', detail: why.slice(0, 120) }, 400);
+    }
+    await saveLogin(env, identifier, password);
+    await env.LIVE.put('portal:token', tok);
+    await env.LIVE.delete('portal:loginRefused');
+    return json({ ok: true });
+  }
+  if (action === 'portal-login-off') { await removeLogin(env); return json({ ok: true }); }
   if (action === 'chief-pin') {                  // owner sets or changes the DCF's PIN (stored only as a keyed hash)
     const pin = String(body.pin || '').trim();
     if (!/^\d{4,12}$/.test(pin)) return json({ error: 'pin' }, 400);

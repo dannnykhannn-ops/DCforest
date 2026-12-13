@@ -161,7 +161,11 @@ a.mini{text-decoration:none;display:inline-block}
 
     <h2 style="margin-top:22px">Portal login</h2>
     <div class="row"><div><b id="ptLbl">Checking…</b><small id="ptSub"></small></div></div>
-    <p class="sub" style="margin-top:8px">To renew: sign in to the tracking portal in a browser, open <b>nevigo-backend.vtssmartsolutions.com/auth/me</b>, copy everything shown and paste it here. It is checked with the portal before it is saved.</p>
+    <p class="sub" style="margin-top:8px"><b>Automatic login.</b> Enter the portal sign-in once and the site renews it by itself. It is tried with the portal first, then stored encrypted; it is never shown again.</p>
+    <form id="fPl" class="revf" autocomplete="off"><input id="plUser" maxlength="200" placeholder="Portal email or CNIC" required><input id="plPass" type="password" maxlength="200" placeholder="Portal password" autocomplete="new-password" required><button class="mini" type="submit">Turn on</button></form>
+    <div class="msg" id="mPl"></div>
+    <button class="mini danger" id="bPlOff" type="button" hidden>Turn off automatic login</button>
+    <p class="sub" style="margin-top:8px">Or renew by hand: sign in to the tracking portal in a browser, open <b>nevigo-backend.vtssmartsolutions.com/auth/me</b>, copy everything shown and paste it here. It is checked with the portal before it is saved.</p>
     <form id="fPt" class="revf" autocomplete="off"><input id="ptIn" type="password" placeholder="Paste the token here"><button class="mini" type="submit">Save login</button></form>
     <div class="msg" id="mPt"></div>
 
@@ -260,10 +264,23 @@ a.mini{text-decoration:none;display:inline-block}
   }
   function drawPortal(p){
     if(!p) return; var d = p.expiresAt ? Math.floor((Date.parse(p.expiresAt) - Date.now()) / 86400000) : null;
-    $('ptLbl').textContent = p.error ? 'Not syncing: ' + p.error : d == null ? 'Syncing' : d < 0 ? 'Login has run out' : 'Login runs out in ' + d + ' day' + (d === 1 ? '' : 's');
+    $('bPlOff').hidden = !p.auto;
+    $('ptLbl').textContent = p.auto && !p.error ? 'Automatic login is on' : p.error ? 'Not syncing: ' + p.error : d == null ? 'Syncing' : d < 0 ? 'Login has run out' : 'Login runs out in ' + d + ' day' + (d === 1 ? '' : 's');
     $('ptLbl').style.color = p.error || (d != null && d <= 3) ? '#fca5a5' : '';
     $('ptSub').textContent = (p.expiresAt ? 'Expires ' + new Date(p.expiresAt).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}) + '. ' : '') + (p.lastSync ? 'Last sync ' + new Date(p.lastSync).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}) + '.' : '');
   }
+  $('fPl').addEventListener('submit', function(e){
+    e.preventDefault(); var m = $('mPl'), b = this.querySelector('button');
+    m.className = 'msg'; m.textContent = 'Signing in to the portal…'; b.disabled = true;
+    post('portal-login', {identifier: $('plUser').value.trim(), password: $('plPass').value}).then(function(j){ b.disabled = false;
+      if(j.ok){ $('plUser').value = ''; $('plPass').value = ''; m.className = 'msg ok'; m.textContent = 'Done. The portal accepted it, and the site will now renew the login by itself.';
+        drawPortal({auto: true, expiresAt: null, lastSync: null}); return; }
+      m.textContent = j.error === 'refused' ? 'The portal did not accept that email and password.' : j.status === 403 ? 'Your owner session ended. Enter the PIN again.' : 'Could not sign in: ' + (j.detail || 'please try again.');
+    }).catch(function(){ b.disabled = false; m.textContent = 'No connection. Please try again.'; });
+  });
+  $('bPlOff').addEventListener('click', function(){
+    post('portal-login-off').then(function(j){ if(j.ok){ $('bPlOff').hidden = true; $('mPl').textContent = ''; $('ptLbl').textContent = 'Automatic login is off'; $('ptSub').textContent = ''; } });
+  });
   $('fPt').addEventListener('submit', function(e){
     e.preventDefault(); var v = $('ptIn').value.trim(), m = $('mPt'), b = this.querySelector('button'); if(!v) return;
     m.className = 'msg'; m.textContent = 'Checking with the portal…'; b.disabled = true;
