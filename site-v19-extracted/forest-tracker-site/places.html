@@ -152,7 +152,7 @@ td small{color:var(--muted)}
 
   /* ---------- map ---------- */
   var map = L.map('map').setView([31.52, 74.35], 10);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, maxNativeZoom:18, attribution:'Tiles © Esri'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
   var layer = L.layerGroup().addTo(map), draft = null;
   var KC = {nursery:'#16a34a', office:'#2563eb', other:'#d97706'};
   function drawPlaces(){

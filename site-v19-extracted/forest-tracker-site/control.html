@@ -101,6 +101,7 @@ button{font:inherit;color:inherit}
 .kv .v{font-weight:800;font-size:.95rem;margin-top:2px}
 .kv .v small{font-weight:600;color:var(--muted);font-size:.75rem}
 .kv.wide{grid-column:1/-1}
+.kv.where .v{font-size:.95rem;line-height:1.35}.kv.where small{display:block;margin-top:3px;font-weight:700;color:var(--muted)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .act{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;border-radius:12px;border:1px solid var(--line);
   background:var(--surface2);text-decoration:none;font-weight:800;font-size:.82rem;cursor:pointer;color:var(--text)}
@@ -363,7 +364,7 @@ html[data-control-theme="aurora"] .leaflet-tile-pane{filter:sepia(.18) hue-rotat
   var ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
   function esri(path, extra){ return L.tileLayer(ESRI + path + '/MapServer/tile/{z}/{y}/{x}', Object.assign({maxZoom:19, maxNativeZoom:18, attribution:'Tiles &copy; Esri'}, extra||{})); }
   var BASES = {
-    street: esri('World_Street_Map'),
+    street: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; OpenStreetMap contributors'}),
     dark:   L.layerGroup([esri('Canvas/World_Dark_Gray_Base', {maxNativeZoom:16}), esri('Canvas/World_Dark_Gray_Reference', {maxNativeZoom:16})]),
     sat:    L.layerGroup([esri('World_Imagery'), esri('Reference/World_Boundaries_and_Places')])
   };
@@ -651,7 +652,7 @@ html[data-control-theme="aurora"] .leaflet-tile-pane{filter:sepia(.18) hue-rotat
     if(phone){ side.classList.add('collapsed'); sideTog.setAttribute('aria-expanded','false');
       document.getElementById('navFleet').setAttribute('aria-pressed','false'); document.getElementById('navMap').setAttribute('aria-pressed','true'); }
     drawCard(v); drawList(); drawMarkers(); drawTrails();
-    if(v.lat !== null && (fly || phone)) focusOn(v, fly ? Math.max(map.getZoom(), 15) : map.getZoom());
+    if(v.lat !== null && (fly || phone)) focusOn(v, fly ? Math.max(map.getZoom(), 17) : map.getZoom());
   }
   /* Centre a bike in the part of the map the card does not cover (above it on a phone, left of it on a computer). */
   function focusOn(v, zoom){
@@ -661,6 +662,21 @@ html[data-control-theme="aurora"] .leaflet-tile-pane{filter:sepia(.18) hue-rotat
     var dy = phone && !card.hidden ? -(m.bottom - r.top) / 2 : 0;
     var pt = map.project([v.lat, v.lon], zoom).subtract([dx, dy]);
     map.flyTo(map.unproject(pt, zoom), zoom, {duration:.6});
+  }
+  /* nearest saved nursery or office, and how long the bike has been standing still */
+  var PLACES = [];
+  fetch('api/field/setup', {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ PLACES = (j && j.places) || []; if(selected){ var v = vehicles.find(function(x){ return x.reg === selected; }); if(v) drawCard(v); } }).catch(function(){});
+  function metres(a, b, c, d){ var R = 6371000, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+  function nearText(v){
+    var out = [], best = null;
+    PLACES.forEach(function(p){ var d = metres(v.lat, v.lon, p.lat, p.lon); if(!best || d < best.d) best = {p:p, d:d}; });
+    if(best){ var n = best.p.name.replace(/^Extension Nursery,?\s*/i, '').replace(/^Government Nursery\s*/i, '');
+      out.push(best.d <= (best.p.radius || 200) ? 'At ' + n : best.d < 20000 ? (best.d < 1000 ? Math.round(best.d / 10) * 10 + ' m' : (best.d / 1000).toFixed(1) + ' km') + ' from ' + n : ''); }
+    var pts = trailData && trailData.vehicles ? (trailData.vehicles[v.reg] || []) : [];
+    if(v.state !== 'moving' && pts.length){ var since = pts[pts.length - 1][0];
+      for(var i = pts.length - 1; i >= 0 && metres(pts[i][1], pts[i][2], v.lat, v.lon) < 60; i--) since = pts[i][0];
+      out.push((v.state === 'idle' ? 'standing' : 'parked') + ' since ' + tShort(since)); }
+    return out.filter(Boolean).join(' · ');
   }
   function drawCard(v){
     var r = roster[v.reg] || {}, st = STATES[v.state] || STATES.none;
@@ -680,6 +696,7 @@ html[data-control-theme="aurora"] .leaflet-tile-pane{filter:sepia(.18) hue-rotat
         '<div class="kv"><div class="k">Today</div><div class="v">'+dash(km,'km')+'<br><small>'+pts.length+(pts.length===1?' report':' reports')+'</small></div></div>'+
         '<div class="kv"><div class="k">Engine</div><div class="v">'+dash(v.state==='none'?null:ign)+'</div></div>'+
         '<div class="kv"><div class="k">Signal</div><div class="v">'+dash(v.state==='none'?null:sig)+'</div></div>'+
+        (v.lat !== null ? '<div class="kv wide where"><div class="k">Where</div><div class="v"><span data-where="'+v.lat+','+v.lon+'">Finding the address…</span><small>'+esc(nearText(v))+'</small></div></div>' : '')+
         '<div class="kv wide"><div class="k">Bike</div><div class="v">'+esc(v.reg)+' <small>'+esc([r.vehicleType, r.model].filter(Boolean).join(' '))+'</small></div></div>'+
         (r.status ? '<div class="kv"><div class="k">Duty today</div><div class="v">'+esc(DUTY[r.status]||r.status)+'</div></div>' : '')+
         (r.area || r.unit ? '<div class="kv"><div class="k">Posted at</div><div class="v" style="font-size:.85rem">'+esc([r.unit, r.area].filter(Boolean).join(', '))+'</div></div>' : '')+
@@ -698,8 +715,9 @@ html[data-control-theme="aurora"] .leaflet-tile-pane{filter:sepia(.18) hue-rotat
         (v.state === 'moving' && v.reportedAt && Date.now() - Date.parse(v.reportedAt) > 3600000 ? ' Note: the portal still counts this bike as moving, but its last report is old.' : '')+'</p>';
     card.hidden = false;
     fillJourney(card);
+    var w = card.querySelector('[data-where]'); if(w){ var q = w.getAttribute('data-where').split(','); placeOf(+q[0], +q[1]).then(function(a){ w.textContent = a; }); }
     card.querySelector('.x').onclick = function(){ selected = null; card.hidden = true; drawList(); drawMarkers(); drawTrails(); };
-    var c = card.querySelector('[data-center]'); if(c) c.onclick = function(){ focusOn(v, 16); };
+    var c = card.querySelector('[data-center]'); if(c) c.onclick = function(){ focusOn(v, 17); };
   }
   function journeyHtml(reg){
     var items = journey(reg); if(!items.length) return '';
@@ -725,7 +743,14 @@ html[data-control-theme="aurora"] .leaflet-tile-pane{filter:sepia(.18) hue-rotat
       var v = vehicles.find(function(x){ return x.reg === reg; }); if(v && !matches(v) && reg !== selected) return;
       var pts = trailData.vehicles[reg]; if(!pts || pts.length < 2) return;   // stops are drawn separately by drawJourney
       var st = STATES[(v && v.state) || 'none'], ll = pts.map(function(p){ return [p[1], p[2]]; }), sel = reg === selected;
-      L.polyline(ll, {color: sel ? mapTheme.route : st.c, weight: sel ? 5 : 3, opacity: sel ? .95 : .55}).addTo(trailLayer);
+      var col = sel ? mapTheme.route : st.c, seg = [ll[0]];
+      for(var i = 1; i < pts.length; i++){
+        var gap = pts[i][0] - pts[i-1][0] > 1200 || metres(pts[i-1][1], pts[i-1][2], pts[i][1], pts[i][2]) > 1500;
+        if(gap){ if(seg.length > 1) L.polyline(seg, {color: col, weight: sel ? 5 : 3, opacity: sel ? .95 : .55}).addTo(trailLayer);
+          L.polyline([ll[i-1], ll[i]], {color: col, weight: sel ? 3 : 2, opacity: sel ? .7 : .35, dashArray: '4 9'}).addTo(trailLayer); seg = [ll[i]]; }
+        else seg.push(ll[i]);
+      }
+      if(seg.length > 1) L.polyline(seg, {color: col, weight: sel ? 5 : 3, opacity: sel ? .95 : .55}).addTo(trailLayer);
     });
     if(selected) drawJourney(selected);
   }
