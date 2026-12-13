@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>DC Forest Feature Tour</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Noto+Nastaliq+Urdu:wght@500&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: one screening room; the film plays its three parts back to back, chapters listed below jump to their start. */
+:root{
+  --bg:#05140d; --panel:#0b2016; --fg:#eef6f0; --muted:#a9bfb1; --gold:#e6bf4f; --line:rgba(230,191,79,.3);
+  --display:"Cinzel",Georgia,serif; --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;padding-block:32px 48px;display:grid;gap:22px}
+.kick{font-size:.78rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+h1{margin:4px 0 0;font:700 clamp(1.7rem,4.5vw,2.8rem)/1.15 var(--display);text-wrap:balance}
+.sub{margin:6px 0 0;color:var(--muted);max-width:65ch}
+.film{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:.9rem}
+.bar b{color:var(--fg)}
+h2{margin:8px 0 0;font:700 1.1rem var(--display);color:var(--gold);letter-spacing:.06em}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-right:6px}
+.lang button{border:0;background:transparent;color:var(--fg);font:800 .95rem var(--body);padding:.5rem 1rem;cursor:pointer;min-height:40px}
+.lang button[lang=ur]{font-family:'Noto Nastaliq Urdu',serif;font-size:1rem;line-height:1.4}
+.lang button[aria-pressed="true"]{background:var(--gold);color:#1c2a10}
+.ch[lang=ur] span,.ch[lang=ur] small{font-family:'Noto Nastaliq Urdu',serif;line-height:2}
+.ch[dir=rtl] button{text-align:right}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.ch button{width:100%;display:grid;grid-template-columns:4.2rem 1fr;gap:2px 12px;text-align:left;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid rgba(255,255,255,.08);color:var(--fg);font:inherit;cursor:pointer}
+.ch button:hover,.ch button[aria-current="true"]{border-color:var(--gold)}
+.ch time{grid-row:span 2;font:700 1rem var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
+.ch span{font-weight:800}
+.ch small{color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="kick">Publicity &amp; Extension Division, Lahore</div>
+    <h1>DC Forest: every feature, explained</h1>
+    <p class="sub">A guided tour of the whole app, screen by screen. A narrator walks through it; gold boxes show what each part is about. Tap a chapter below to jump to it. Also in Urdu: <span lang="ur">اردو میں بھی دستیاب ہے</span>.</p>
+  </header>
+
+  <div class="film"><video id="v" controls playsinline preload="metadata" poster="poster.jpg">Your browser cannot play this video.</video></div>
+  <div class="bar" id="bar"><div class="lang" id="lang" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="ur" lang="ur">اردو</button></div><span>Part <b id="pn">1</b> of <span id="pc">4</span> · plays straight through · with narration · total <span id="tt"></span></span></div>
+
+  <h2 id="chh">Chapters</h2>
+  <ol class="ch" id="ch"></ol>
+</div>
+
+<script>
+(function(){
+  var DATA = {"en": {"parts": ["part0.mp4", "part1.mp4", "part2.mp4"], "starts": [0, 244.71, 487.04], "total": 703, "ch": [[0, "Introduction", "What DC Forest is"], [10, "Getting in", "Passes, PINs and the Command Chief"], [38, "Today", "Needs attention, who is out, who has not moved"], [85, "One person", "Their day, stops, week, actions"], [124, "Dashboard", "Fleet at a glance, status strip, fleet table"], [159, "Staff directory", "Cards with photos and number plates"], [181, "Alerts, activity log and reports", "Download or print"], [211, "Live map", "Everyone by name; tap for their route"], [261, "Places", "Nurseries and circles"], [283, "Who goes where", "Nursery, duty days and hours, Watch"], [312, "Staff phones", "Passes, Test buzz, alerts for the officer in charge"], [335, "Rules", "Stop length, answer time, buzzer"], [346, "Staff phone app", "The buzzer and recorded reasons"], [384, "Stops and reasons", "Accept or follow up"], [409, "Daily summary", "6 pm report and arrivals"], [440, "Ask", "Questions in plain words"], [469, "Command Chief", "Majid Shamrez's page"], [503, "Command Centre", "Briefing, tour controls, Day in 30 seconds"], [635, "On a phone", "The same briefing on a phone"], [671, "Reviewer notes", "Pin a note anywhere"]]}, "ur": {"parts": ["ur0.mp4", "ur1.mp4", "ur2.mp4", "ur3.mp4"], "starts": [0, 243.38, 486.11, 728.24], "total": 824, "ch": [[0, "تعارف", "DC Forest کیا ہے"], [12, "داخلہ", "پاس، PIN اور کمانڈ چیف"], [48, "آج", "توجہ طلب، کون باہر ہے، کون نہیں ہلا"], [112, "ایک فرد", "اس کا دن، رکنا، ہفتہ، فوری بٹن"], [156, "ڈیش بورڈ", "بیڑا ایک نظر میں، حالت کی پٹی، بیڑے کی جدول"], [200, "اسٹاف ڈائریکٹری", "تصویروں اور نمبر پلیٹ والے کارڈ"], [227, "الرٹس، ایکٹیویٹی لاگ اور رپورٹس", "ڈاؤن لوڈ یا پرنٹ"], [263, "لائیو نقشہ", "ہر شخص نام سے؛ ٹیپ کریں تو راستہ"], [318, "مقامات", "نرسریاں اور دائرے"], [346, "کون کہاں جائے گا", "نرسری، ڈیوٹی دن اور اوقات، Watch"], [379, "اسٹاف فون", "پاس، Test buzz، انچارج افسر کے لیے الرٹ"], [406, "قواعد", "رکنے کا وقت، جواب کا وقت، بزر"], [419, "اسٹاف کی فون ایپ", "بزر اور ریکارڈ کی ہوئی وجوہات"], [461, "رکنے اور وجوہات", "منظور کریں یا پیچھا کریں"], [491, "روزانہ خلاصہ", "شام چھ بجے کی رپورٹ اور پہنچنے کے اوقات"], [527, "سوال پوچھیں", "عام الفاظ میں سوال"], [557, "کمانڈ چیف", "ماجد شمریز صاحب کا صفحہ"], [597, "کمانڈ سنٹر", "بریفنگ، ٹور کے بٹن، تیس سیکنڈ میں دن"], [748, "فون پر", "یہی بریفنگ فون پر"], [784, "ریویو نوٹس", "کہیں بھی نوٹ لگائیں"]]}};
+  var L = 'en'; try{ if(localStorage.getItem('tour-lang') === 'ur' || /^#ur$/.test(location.hash)) L = 'ur'; }catch(e){}
+  var v = document.getElementById('v'), cur = 0, pend = null;
+  var mm = function(s){ return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+  function load(i, t, play){
+    cur = i; document.getElementById('pn').textContent = i + 1;
+    v.src = DATA[L].parts[i]; pend = t || 0;
+    v.addEventListener('loadedmetadata', function once(){ v.removeEventListener('loadedmetadata', once); if(pend) v.currentTime = pend; pend = null; if(play) v.play().catch(function(){}); });
+  }
+  v.addEventListener('ended', function(){ if(cur < DATA[L].parts.length - 1) load(cur + 1, 0, true); });
+  function draw(){
+    var d = DATA[L], ol = document.getElementById('ch'); ol.innerHTML = ''; ol.dir = L === 'ur' ? 'rtl' : 'ltr'; ol.lang = L;
+    document.getElementById('pc').textContent = d.parts.length; document.getElementById('tt').textContent = Math.floor(d.total / 60) + ' min ' + (d.total % 60) + ' s';
+    document.getElementById('chh').textContent = L === 'ur' ? 'ابواب' : 'Chapters';
+    document.querySelectorAll('#lang button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.l === L); });
+    d.ch.forEach(function(c){
+      var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+      b.innerHTML = '<time>' + mm(c[0]) + '</time><span></span><small></small>';
+      b.querySelector('span').textContent = c[1]; b.querySelector('small').textContent = c[2];
+      b.onclick = function(){ var i = 0; for(var k = 0; k < d.starts.length; k++) if(d.starts[k] <= c[0]) i = k; load(i, c[0] - d.starts[i], true); v.scrollIntoView({behavior:'smooth', block:'center'}); };
+      li.appendChild(b); ol.appendChild(li);
+    });
+  }
+  document.getElementById('lang').onclick = function(e){ var b = e.target.closest('button'); if(!b || b.dataset.l === L) return; L = b.dataset.l;
+    try{ localStorage.setItem('tour-lang', L); }catch(er){} draw(); load(0, 0, false); };
+  draw(); load(0, 0, false);
+})();
+</script>
+</body>
+</html>

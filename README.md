@@ -16,6 +16,7 @@ Live address: https://dcforest.vercel.app (Vercel forwards everything to the Clo
 | `site-v19-extracted/forest-tracker-site/sw.js` | Offline support. Bump `VERSION` when you change files so installed apps update. |
 | `connector/` | Cloudflare Worker: portal sync every 5 minutes, access gate (PIN, passes), design switch, all `/api/*` data. Tests: `npm test`. Details in `connector/README.md`. |
 | `vercel.json`, `vercel-upload/` | Make dcforest.vercel.app show the Worker. |
+| `tools/feature-tour/` | Scripts and page for the feature tour video (dc-forest-tour.vercel.app). |
 
 ## Pages and who can open them
 
@@ -29,6 +30,14 @@ Live address: https://dcforest.vercel.app (Vercel forwards everything to the Clo
 | `/api/fleet.json`, `/api/trail.json`, `/api/activity.json`, `/api/report.json` | Owner only: positions, routes, activity, reports. |
 
 **Reviewers:** in the owner panel, *Reviewers → Create reviewer pass* (with their name). The pass works once; that device then has reviewer access for 30 days until you cancel it. Reviewers see everything the owner sees and can pin notes on any screen (Notes button, bottom left), but cannot change settings. Notes are kept in KV (`notes`); the owner can mark them done or delete them.
+
+## Working on this from another computer or account
+
+This repository holds everything: the site, the Worker and the tour-video tools. Open it in Claude Code
+(desktop app or claude.ai/code) on any account whose GitHub can reach `dannnykhannn-ops/dcforest`.
+The repository is public, so anyone can read it; to push changes, that GitHub account needs write access
+(GitHub → repository → Settings → Collaborators). Secrets (portal token, PINs, Vercel/ElevenLabs keys)
+are not in git; see the table at the end.
 
 ## Publishing
 
