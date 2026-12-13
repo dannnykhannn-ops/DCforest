@@ -77,7 +77,7 @@ li .acts{display:flex;gap:6px;flex-shrink:0}
 li.used code{color:#8fa583;text-decoration:line-through}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.16);font-size:.88rem}
 .row small{display:block;color:#93a888;font-size:.76rem;margin-top:2px}
-.revf{display:flex;gap:8px;margin:6px 0 10px}.revf input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(252,222,132,.4);background:rgba(0,0,0,.25);color:#fff;font:inherit}
+.revf{display:flex;gap:8px;margin:6px 0 10px}.revf input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(252,222,132,.4);background:rgba(0,0,0,.25);color:#fff;font:inherit;text-transform:none;letter-spacing:normal;text-align:left}
 .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
 a.mini{text-decoration:none;display:inline-block}
 </style>
@@ -162,7 +162,7 @@ a.mini{text-decoration:none;display:inline-block}
     <h2 style="margin-top:22px">Portal login</h2>
     <div class="row"><div><b id="ptLbl">Checking…</b><small id="ptSub"></small></div></div>
     <p class="sub" style="margin-top:8px"><b>Automatic login.</b> Enter the portal sign-in once and the site renews it by itself. It is tried with the portal first, then stored encrypted; it is never shown again.</p>
-    <form id="fPl" class="revf" autocomplete="off"><input id="plUser" maxlength="200" placeholder="Portal email or CNIC" required><input id="plPass" type="password" maxlength="200" placeholder="Portal password" autocomplete="new-password" required><button class="mini" type="submit">Turn on</button></form>
+    <form id="fPl" class="revf" autocomplete="off"><input id="plUser" maxlength="200" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Portal email or CNIC" required><input id="plPass" type="password" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="Portal password" autocomplete="new-password" required><button class="mini" type="submit">Turn on</button></form>
     <div class="msg" id="mPl"></div>
     <button class="mini danger" id="bPlOff" type="button" hidden>Turn off automatic login</button>
     <p class="sub" style="margin-top:8px">Or renew by hand: sign in to the tracking portal in a browser, open <b>nevigo-backend.vtssmartsolutions.com/auth/me</b>, copy everything shown and paste it here. It is checked with the portal before it is saved.</p>
