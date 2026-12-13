@@ -27,7 +27,8 @@ export async function sync(env, now = Date.now()) {
   let previous = null;
   try {
     previous = await env.LIVE.get(KEY_LATEST, 'json');
-    const token = (env.PORTAL_TOKEN || '').trim();   // a pasted secret often carries a trailing newline
+    // the token pasted in Developer mode (KV) wins over the Cloudflare secret; a pasted value often carries a trailing newline
+    const token = ((await env.LIVE.get('portal:token')) || env.PORTAL_TOKEN || '').trim();
     if (!token) throw new Error('auth: PORTAL_TOKEN secret is not set');
     const info = tokenInfo(token);
     if (info && info.expiresAt && info.expiresAt <= now) throw new Error('auth: portal token has expired');

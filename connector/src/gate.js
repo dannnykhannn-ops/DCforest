@@ -7,6 +7,7 @@
    Secrets: ADMIN_PIN, SESSION_SECRET.  State: KV key "gate:config". */
 
 import { GATE_PAGE } from './gate-page.js';
+import { tokenInfo, fetchFleetSnapshot } from './portal.js';
 
 const CFG_KEY = 'gate:config';
 const COOKIE = 'dcf_s';
@@ -197,7 +198,10 @@ export async function route(request, env, url) {
     if (s && s.r === 'reviewer') return json({ reviewer: true, name: s.name, theme: themeFor(request) });
     if (s && s.r === 'staff') return json({ staff: true, name: s.name, reg: s.reg });
     if (s && s.r === 'chief') return json({ chief: true, name: CHIEF_NAME, theme: themeFor(request), choosePin: !!(cfg.chief && cfg.chief.starting) });
-    return s && s.r === 'admin' ? json({ ...publicState(cfg, env), theme: themeFor(request) }) : json({ error: 'forbidden' }, 403);
+    if (!(s && s.r === 'admin')) return json({ error: 'forbidden' }, 403);
+    const [latest, status] = await Promise.all([env.LIVE.get('live:latest', 'json'), env.LIVE.get('live:status', 'json')]);
+    const exp = latest && latest.authExpiresAt, failing = status && latest && Date.parse(status.lastAttemptAt) > Date.parse(latest.fetchedAt);
+    return json({ ...publicState(cfg, env), theme: themeFor(request), portal: { expiresAt: exp || null, lastSync: latest ? latest.fetchedAt : null, error: failing ? status.lastError : null } });
   }
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   if (action === 'leave') return json({ ok: true }, 200, { 'Set-Cookie': clearCookie });
@@ -293,6 +297,17 @@ export async function route(request, env, url) {
     cfg.reviewers.push({ id, name, code, createdAt: new Date(now).toISOString(), usedAt: null });
     await saveCfg(env, cfg);
     return json({ ok: true, code, ...publicState(cfg, env) });
+  }
+  if (action === 'portal-token') {                // owner pastes a fresh portal login token; checked live before it is kept
+    let tok = String(body.token || '').trim().replace(/^"|"$/g, '');
+    const m = /"token"\s*:\s*"([^"]+)"/.exec(tok); if (m) tok = m[1];       // the whole /auth/me reply pasted is fine too
+    if (tok.length < 20 || tok.length > 4000) return json({ error: 'token' }, 400);
+    const info = tokenInfo(tok);
+    if (info && info.expiresAt && info.expiresAt <= now) return json({ error: 'expired' }, 400);
+    try { const r = await fetchFleetSnapshot(tok); if (!r.items || !r.items.length) throw new Error('empty'); }
+    catch (e) { return json({ error: 'rejected', detail: String(e && e.message || e).slice(0, 80) }, 400); }
+    await env.LIVE.put('portal:token', tok);
+    return json({ ok: true, expiresAt: info && info.expiresAt ? new Date(info.expiresAt).toISOString() : null });
   }
   if (action === 'chief-pin') {                  // owner sets or changes the DCF's PIN (stored only as a keyed hash)
     const pin = String(body.pin || '').trim();

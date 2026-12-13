@@ -144,3 +144,15 @@ test('Majid signs in with a starting PIN, chooses his own, and the starting PIN 
   assert.equal((await call(env, '/api/gate/chief-off', { method: 'POST', cookie: owner })).status, 200);
   assert.notEqual((await call(env, '/chief', { cookie: chief2 })).status, 200, 'removing access signs him out');
 });
+
+test('the portal login box refuses junk and expired tokens and is owner-only', async () => {
+  const env = newEnv(), owner = await ownerCookie(env);
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const expired = 'x.' + b64({ exp: Math.floor(Date.now() / 1000) - 60 }) + '.y'.padEnd(30, 'y');
+  assert.equal((await call(env, '/api/gate/portal-token', { method: 'POST', body: { token: expired } })).status, 403);
+  assert.equal((await (await call(env, '/api/gate/portal-token', { method: 'POST', cookie: owner, body: { token: 'short' } })).json()).error, 'token');
+  assert.equal((await (await call(env, '/api/gate/portal-token', { method: 'POST', cookie: owner, body: { token: '{"token":"' + expired + '"}' } })).json()).error, 'expired');
+  assert.equal(await env.LIVE.get('portal:token'), null);
+  const st = await (await call(env, '/api/gate/state', { cookie: owner })).json();
+  assert.ok('portal' in st);
+});

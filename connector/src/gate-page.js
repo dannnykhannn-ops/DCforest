@@ -159,6 +159,12 @@ a.mini{text-decoration:none;display:inline-block}
     <h3>Already used</h3>
     <ul id="lUsed"></ul>
 
+    <h2 style="margin-top:22px">Portal login</h2>
+    <div class="row"><div><b id="ptLbl">Checking…</b><small id="ptSub"></small></div></div>
+    <p class="sub" style="margin-top:8px">To renew: sign in to the tracking portal in a browser, open <b>nevigo-backend.vtssmartsolutions.com/auth/me</b>, copy everything shown and paste it here. It is checked with the portal before it is saved.</p>
+    <form id="fPt" class="revf" autocomplete="off"><input id="ptIn" type="password" placeholder="Paste the token here"><button class="mini" type="submit">Save login</button></form>
+    <div class="msg" id="mPt"></div>
+
     <h2 style="margin-top:22px">&#9819; Majid Shamrez (crown)</h2>
     <p class="sub">His own entry, one level below you: the crown button opens the DCF Command Centre. He sees everything but cannot change settings. Give him a starting PIN (through his staff); after signing in he chooses his own, which you never see. Setting a new starting PIN signs his devices out.</p>
     <form id="fCpin" class="revf" autocomplete="off"><input id="cpinNew" type="password" inputmode="numeric" maxlength="12" placeholder="Starting PIN (4–12 digits)"><button class="mini" type="submit">Set starting PIN</button></form>
@@ -228,6 +234,7 @@ a.mini{text-decoration:none;display:inline-block}
     }).catch(function(){ b.disabled = false; $('mPin').textContent = 'No connection. Please try again.'; });
   });
   function draw(s){
+    if(s.portal) drawPortal(s.portal);
     $('mins').textContent = s.guestMinutes;
     var unused = s.passes.filter(function(p){ return !p.usedAt; }), used = s.passes.filter(function(p){ return p.usedAt; }).reverse();
     $('lUnused').innerHTML = unused.length ? unused.map(function(p){
@@ -251,6 +258,21 @@ a.mini{text-decoration:none;display:inline-block}
     $('bOpen').textContent = s.open ? 'Make private' : 'Open to everyone';
     $('bOpen').setAttribute('data-open', s.open ? '0' : '1');
   }
+  function drawPortal(p){
+    if(!p) return; var d = p.expiresAt ? Math.floor((Date.parse(p.expiresAt) - Date.now()) / 86400000) : null;
+    $('ptLbl').textContent = p.error ? 'Not syncing: ' + p.error : d == null ? 'Syncing' : d < 0 ? 'Login has run out' : 'Login runs out in ' + d + ' day' + (d === 1 ? '' : 's');
+    $('ptLbl').style.color = p.error || (d != null && d <= 3) ? '#fca5a5' : '';
+    $('ptSub').textContent = (p.expiresAt ? 'Expires ' + new Date(p.expiresAt).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}) + '. ' : '') + (p.lastSync ? 'Last sync ' + new Date(p.lastSync).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}) + '.' : '');
+  }
+  $('fPt').addEventListener('submit', function(e){
+    e.preventDefault(); var v = $('ptIn').value.trim(), m = $('mPt'), b = this.querySelector('button'); if(!v) return;
+    m.className = 'msg'; m.textContent = 'Checking with the portal…'; b.disabled = true;
+    post('portal-token', {token: v}).then(function(j){ b.disabled = false;
+      if(j.ok){ $('ptIn').value = ''; m.className = 'msg ok'; m.textContent = 'Saved. The portal accepted it' + (j.expiresAt ? '; it lasts until ' + new Date(j.expiresAt).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) : '') + '. Numbers update within 5 minutes.';
+        drawPortal({expiresAt: j.expiresAt, lastSync: null}); return; }
+      m.textContent = j.error === 'expired' ? 'That token has already run out. Sign in to the portal again and copy a fresh one.' : j.error === 'rejected' ? 'The portal did not accept that token. Copy it again from /auth/me.' : j.status === 403 ? 'Your owner session ended. Enter the PIN again.' : 'That does not look like the token. Copy everything shown on /auth/me.';
+    }).catch(function(){ b.disabled = false; m.textContent = 'No connection. Please try again.'; });
+  });
   function act(path, body, after){
     $('mAdmin').className = 'msg'; $('mAdmin').textContent = '';
     return post(path, body).then(function(j){

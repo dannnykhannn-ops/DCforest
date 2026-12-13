@@ -135,8 +135,10 @@ who need it.
 `lastError: "auth"`:
 
 1. Sign in to the portal in a browser.
-2. Open `https://nevigo-backend.vtssmartsolutions.com/auth/me` and copy the token value.
-3. `npx wrangler secret put PORTAL_TOKEN` and paste it.
+2. Open `https://nevigo-backend.vtssmartsolutions.com/auth/me` and copy everything shown.
+3. Paste it in Developer mode → **Portal login** → *Save login*. It is checked with the portal, then kept in KV
+   (`portal:token`), which takes precedence over the `PORTAL_TOKEN` secret. (`npx wrangler secret put PORTAL_TOKEN`
+   still works, but only while no token has been saved in Developer mode.)
 
 ## Cost (Cloudflare pricing pages, read 16 Nov 2026)
 
