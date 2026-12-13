@@ -5,10 +5,33 @@
    - the first frame is a zlib-deflated JSON message  {type:"snapshot_all", count, items:[...]}
      (larger fleets may arrive as "snapshot_all_page" frames instead)
    - the JWT is the one GET https://nevigo-backend.vtssmartsolutions.com/auth/me returns
-     for a signed-in user; it is valid for 30 days.
+     for a signed-in user. Its lifetime is the portal's choice: documented as 30 days in
+     November 2026, but one hour when checked on 13 Dec 2026.
    This is the feed the dashboard itself uses. It is not a documented public API. */
 
 const SOCKET_URL = 'wss://nevigo-socket.vtssmartsolutions.com/';
+
+const BACKEND = 'https://nevigo-backend.vtssmartsolutions.com';
+const APP_ORIGIN = 'https://nevigoapp.vtssmartsolutions.com';
+
+/** Signs in the same way the portal's own login page does and returns a fresh token.
+    Errors start with "auth:" (details refused) or "network:" (portal unreachable or unexpected). */
+export async function loginToPortal(identifier, password, { fetchImpl = fetch, timeoutMs = 10000 } = {}) {
+  const call = async (path, init) => {
+    try { return await fetchImpl(BACKEND + path, { ...init, signal: AbortSignal.timeout(timeoutMs) }); }
+    catch (e) { throw new Error('network: portal login unreachable (' + e.message + ')'); }
+  };
+  const res = await call('/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: APP_ORIGIN },
+    body: JSON.stringify({ identifier, password }) });
+  if (res.status >= 400 && res.status < 500) throw new Error('auth: portal refused the automatic login (' + res.status + ')');
+  if (!res.ok) throw new Error('network: portal login failed (' + res.status + ')');
+  const cookie = res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  if (!cookie) throw new Error('network: portal login returned no session cookie');
+  const me = await call('/auth/me', { headers: { Cookie: cookie, Origin: APP_ORIGIN } });
+  const body = me.ok ? await me.json().catch(() => null) : null;
+  if (!body || !body.token) throw new Error('network: portal returned no token after login (' + me.status + ')');
+  return body.token;
+}
 
 /** Decode a JWT payload without verifying it (we only read `exp`). Returns null if it is not a JWT. */
 export function tokenInfo(token) {

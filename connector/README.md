@@ -129,7 +129,21 @@ person (post, duty, phone/WhatsApp, speed, engine, signal, last report, km today
 Staff location history is personal data: tell staff it is recorded, and keep owner access to the people
 who need it.
 
-## Renewing the login (about every 30 days)
+## Automatic login (recommended)
+
+Portal tokens now last about one hour, so pasting them by hand is not practical. Add two secrets and
+the connector signs in by itself whenever the token is about to run out:
+
+```
+npx wrangler secret put PORTAL_USER       # the portal email or CNIC
+npx wrangler secret put PORTAL_PASSWORD
+```
+
+(Or Cloudflare dashboard → Workers → dc-forest-live → Settings → Variables and Secrets.) Change the
+`PORTAL_PASSWORD` secret whenever the portal password changes. If the portal refuses the login, the
+connector waits an hour before trying again.
+
+## Renewing the login by hand (only without automatic login)
 
 `/api/live.json` includes `authDaysLeft`. When it gets low, or the site turns STALE with
 `lastError: "auth"`:

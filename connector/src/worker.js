@@ -4,10 +4,11 @@
    GET /api/live.json     : serves the last successful snapshot plus freshness flags.
    Anything else          : static site, if this Worker is deployed with the site as its assets.
 
-   Secrets (never in the site's code): PORTAL_TOKEN.
+   Secrets (never in the site's code): PORTAL_USER and PORTAL_PASSWORD (automatic login),
+   or PORTAL_TOKEN (pasted by hand).
    Vars: ALLOWED_ORIGIN (optional, for a site hosted elsewhere), STALE_AFTER_SECONDS. */
 
-import { fetchFleetSnapshot, tokenInfo } from './portal.js';
+import { fetchFleetSnapshot, tokenInfo, loginToPortal } from './portal.js';
 import { buildSnapshot, validateSnapshot, buildPositions, appendTrail, pkDate, trailKm, summarizeDay, dateRange } from './transform.js';
 import * as gate from './gate.js';
 import { diag } from './diag.js';
@@ -15,6 +16,9 @@ import * as field from './field.js';
 
 const KEY_LATEST = 'live:latest';   // last SUCCESSFUL snapshot; only ever overwritten by another success
 const KEY_STATUS = 'live:status';   // last failed attempt; written only on failure
+const KEY_LOGIN_REFUSED = 'portal:loginRefused';
+const RENEW_MARGIN_MS = 10 * 60000;   // log in again when the token has less than this left
+const LOGIN_RETRY_S = 3600;           // after a refused login, wait this long so the account is not locked
 const TRAIL_DAYS = 31;              // trails are kept this many days, then deleted automatically by KV
 const trailKey = (date) => 'trail:' + date;
 
@@ -23,12 +27,31 @@ function failureClass(err) {
   return m ? m[1] : 'network';
 }
 
+/* The token to use now. With PORTAL_USER and PORTAL_PASSWORD set, a missing or nearly expired
+   token is replaced by logging in; otherwise the pasted token or PORTAL_TOKEN secret is used. */
+async function portalToken(env, now) {
+  // the token in KV (pasted in Developer mode, or from the last automatic login) wins over the secret
+  const token = ((await env.LIVE.get('portal:token')) || env.PORTAL_TOKEN || '').trim();
+  const auto = Boolean(env.PORTAL_USER && env.PORTAL_PASSWORD);
+  if (!auto) return { token, auto };
+  const info = token ? tokenInfo(token) : null;
+  if (info && info.expiresAt && info.expiresAt - now > RENEW_MARGIN_MS) return { token, auto };
+  if (await env.LIVE.get(KEY_LOGIN_REFUSED)) throw new Error('auth: automatic login was refused recently; waiting before trying again');
+  try {
+    const fresh = await loginToPortal(env.PORTAL_USER.trim(), env.PORTAL_PASSWORD);
+    await env.LIVE.put('portal:token', fresh);
+    return { token: fresh, auto };
+  } catch (err) {
+    if (failureClass(err) === 'auth') await env.LIVE.put(KEY_LOGIN_REFUSED, '1', { expirationTtl: LOGIN_RETRY_S });
+    throw err;
+  }
+}
+
 export async function sync(env, now = Date.now()) {
   let previous = null;
   try {
     previous = await env.LIVE.get(KEY_LATEST, 'json');
-    // the token pasted in Developer mode (KV) wins over the Cloudflare secret; a pasted value often carries a trailing newline
-    const token = ((await env.LIVE.get('portal:token')) || env.PORTAL_TOKEN || '').trim();
+    const { token, auto } = await portalToken(env, now);
     if (!token) throw new Error('auth: PORTAL_TOKEN secret is not set');
     const info = tokenInfo(token);
     if (info && info.expiresAt && info.expiresAt <= now) throw new Error('auth: portal token has expired');
@@ -36,7 +59,8 @@ export async function sync(env, now = Date.now()) {
     const { items, count } = await fetchFleetSnapshot(token);
     validateSnapshot(items, count, previous && previous.summary && previous.summary.total);
     const snapshot = buildSnapshot(items, now);
-    snapshot.authExpiresAt = info && info.expiresAt ? new Date(info.expiresAt).toISOString() : null;
+    // with automatic login the expiry needs no attention, so no countdown or warning is shown
+    snapshot.authExpiresAt = !auto && info && info.expiresAt ? new Date(info.expiresAt).toISOString() : null;
     snapshot.positions = buildPositions(items, now);      // owner-only; stripped from /api/live.json
 
     await env.LIVE.put(KEY_LATEST, JSON.stringify(snapshot));
